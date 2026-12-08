@@ -1,54 +1,211 @@
 ###############################################################################
-# GAN NON-PERMISSIF - Glossaire d'Abreviations Normalisées (mode abrégé)
+# Glossaire d'Abréviations Normalisées Non-Permissif (NPGAN)
+# 
+# Terminologie des codes NAF INSEE
 #
-# Format : expression_régulière_candidate=CODE_COURT
-# Convention non-permissive : codes courts en MAJUSCULES.
-# Structuration imposée (cf. documentation, p.6), ordre alphabétique inversé,
-# formes longues avant formes courtes, un code court vide = SUPPRESSION.
-# Ce fichier sert de glossaire de RÉFÉRENCE : le GAN permissif associé en
-# est déduit (cf. guides/MAINTENANCE.md).
+# v0-1 2025-11-10
 ###############################################################################
 
-# --- 1. Expressions composites ----------------------------------------------------
-Taxe sur la valeur ajoutee=TVA
-Societe par actions simplifiee=SAS
-Societe a responsabilite limitee=SARL
-Societe par actions simplifiees=SPAS
-Personne morale=PM
-Personne physique=PHP
-Regime social general=RSG
-Chiffre d'affaires=CAF
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Expressions usuelles
 
-# --- 2. Expressions composites conflictuelles ---------------------------------------
-Sur la valeur ajoutee=SV
+Taxes?\s*(Sur(\s*La)?)?\s*Valeur\s*Ajoutee=TVA
+Societes?\s*Civiles?\s*Immobilieres?=SCI
+Societes?\s*A?\s*Responsabilites?\s*Limitees?=SARL
+Securite\s*Sociale=SS
+Recherches?\s*(Et)?\s*Developpements?=RD
+Personnes?\s*Physiques?=PP
+Personnes?\s*Morales?=PM
+Mis(es?)?\s*A\s*Jour=MAJ
+Habitations?\s*A?\s*Loyers?\s*Moderes?=HLM
+Groupements?\s*Europeen\s*D?\s*Interets?\s*Economiques?=GEIE
+Groupements?\s*D?\s*Interets?\s*Publics?=GIP
+Groupements?\s*D?\s*Interets?\s*Economiques?=GIE
+Groupements?\s*Agricole\s*D?\s*Exploitations?\s*(En)?\s*Communs?=GAEC
+Espace\s*Economique\s*Europeen=EEE
+Entreprises?\s*Unipersonnelles?\s*A?\s*Responsabilites?\s*Limitees?=EURL
+Entreprises?\s*Individuelles?\s*A?\s*Responsabilites?\s*Limitees?=EIRL
+Entreprises?\s*Agricoles?\s*A?\s*Responsabilites?\s*Limitees?=EARL
+Comptes?\s*Rendu=CR
+Commerces?\s*(De)?\s*Gros=COM-GRS
+Commerces?\s*(De)?\s*Details?=COM-DET
+Comites?\s*Socia(ux|l)\s*(Et)?\s*Economiques?=CSE
+Comites?\s*D?\s*Entreprises?=CE
+Chiffre\s*D?\s*Affaire=CA
+Cartes?\s*Bancaires?=CB
+Banque\s*De\s*France=BDF
+Assurances?\s*(Et)?\s*Caisses?\s*(De)?\s*Retraite=ACR
 
-# --- 3. Mots simples -----------------------------------------------------------------
-Usage=USG
-Soutien=STN
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Expressions usuelles conflictuelles de niveau 1
+
+Valeur\s*Ajoutees?=VA
+Caisses?\s*(De)?\s*Retraite=CSS-RET
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Termes simples à "raccourcir"
+
+Voyag(ist)?es?=VOY
+Voitures?=VEH
+Vies?=VIE
+Vetements?=VET
+Vestimentaires?=VET
+Verres?=VER
+Vehicules?=VEH
+Usages?=USG
+Trava(ux|il)=TRV
+Transports?=TRSP
+Transformations?=TRSF
+Traitements?=TRT
+Temporaires?=TMP
+Telecom(munication)?s?=TEL
+Techniques?=TCH
+Superieure?s?=SUP
+Stock(age)s?=STK
+Specialis(te|ee?)s?=SPCT
+Soutiens?=STN
 Societes?=STE
+Socia(ux|l(es?)?)=SOC
 Services?=SRV
+Secondaires?=SEC
+Scientifiques?=SCI
+Sans=SNS
+Region(aux|al(es?)?)?=REG
+Quincailleries?=QINC
+Publicit(aire|e)s?=PUBC
+Publi(que|c)s?=PUB
 Propres?=PRP
-Producteurs?=PRD
-Physiques?=PH
-Personne(l(le)?)?s?=PRF
-Morales?=MR
-Menages?=MNG
-Indifferenciees?=IND
-
-# --- 4. Mots simples conflictuels ------------------------------------------------------
-# Même conflit "Eau"/"Bureau" que le GAN permissif : formes longues avant motifs polluants.
-Bureautique=BUR
-Bureaux?=BUR
-Eaux?=EAUX
+Programmes?=PGM
+Programmations?=PGM
+Profession(nel(le)?)?s?=PRF
+Produits?=PRD
+Productions?=PRD
+Product(rice|eur)s?=PRD
+Primaires?=PRM
+Preparations?=PREP
+Plastiques?=PLATQ
+Personne(l(le)?)?s?=PERS
+Peintures?=PEIN
+Patrimoines?=PTRM
+Papiers?=PAP
+Ouvrages?=OUVR
+Outil(lage)s?=OUTL
+Organisations?=ORGA
+Ordinateurs?=PC
+Nettoy(er|ee?s?|ages?)=NTOY
+Minera(ux|le?)=MINR
+Meta(ux|liques?|l)=MTL
+Menag(ere?s?|es?)=MNG
+Medica(ux|l(ise?)?es?|l)=MED
+Medicin(aux|ales?|al)=MED
+Medecine?s?=MED
+Matieres?=MAT
+Materi(el(le)?s?|aux)=MATL
+Magasins?=MAG
+Machines?=MCH
+Locations?=LOC
+Libera(ux|les?)=LIB
+Juridiques?=JUR
+Judiciaires?=JUD
+Intermediaires?=INTM
+Inter=ITR
+Instrument(ation)?s?=INSTR
+Installations?=INST
+Informations?=INFO
+Industrie(l(le)?)?s?=IND
+Indifferenciee?s?=INDF
+Immobiliere?s?=IMMO
+Hors=HORS
+Hommes?=HOM
+Hebergements?=HBG
+Handicap(ee?)?s?=HAND
+Groupe(ment)?s?=GRP
+Gestions?=GST
+Genera(ux|listes?|les?|l)=GEN
+Fournitures=FRN
+Form(e|age)s?=FORM
+Financ(iere?|e)s?=FIN
+Femmes?=FEM
+Fabrications?=FAB
+Extractions?=EXTC
+Exploitations?=EXPL
+Exception(nel(le)?)?s?=EXCP
+Etablissements?=ETB
+Equipements?=EQP
 Entreprises?=STE
-Effets?=EFF
-Chiffre=CH
+Entrepo(t|sage)s?=ENTP
+Enseignements?=ENSG
+Enfants?=ENF
+Emball(er|ee?s?|ages?)=EMBL
+Elev(er|ee?s?|ages?)=ELV
+Element(aire)?s?=ELM
+Electr(on)?iques?=ELEC
+Electricite=ELEC
+Editions?=EDT
+Domestiques?=DMTQ
+Divers(ifie(s|r|es?)?|es?)=DIV
+Distributions?=DSTB
+Details?=DET
+Dechets?=DCH
+Cooperatives?=COOP
+Controle(r|s)?=CTRL
+Constructions?=CSTR
+Conservations?=CNSV
+Connexes?=CNX
+Commerces?=COM
+Collect(ions?|er|ee?s?)=COL
+Civilites?=CVLT
+Civile?s?=CVL
+Cinema(tographique)?s?=CIN
+Chimiques?=CHMQ
+Ceramiques?=CRMQ
+Centra(ux|les?|l)=CENT
+Carton(age)?s?=CTN
+Bureaux?=BUR
+Boissons?=BSN
+Bois=BOI
+Bijouteries?=BIJ
+Biens?=BIEN
+Ba(ux|il)=BAIL
+Batiments?=BAT
+Bas(e|sique)s?=BAS
+Auxiliaires?=AUX
 Autres?=OTR
-Administratives?=ADM
+Automobiles?=VEH
+Attractions?=ATRC
+Assurances?=ASSR
+Associati(ve|on|f)s?=ASSC
+Articles?=ART
+Architect(ur(es?|aux|ale?)|es?)=ARCH
+Appar(eil|age)s?=APP
+Annexes?=ANX
+Anima(ux|les?|l)=ANM
+Analyses?=ANL
+Aliment(ation|aire)?s?=ALM
+Agricultures?=AGR
+Agricole?s?=AGR
+Agents?=AGT
+Agence(ment)?s?=AGC
+Agee?s?=AGE
+Aerien(ne)?s?=AER
+Adultes?=ADL
+Administrati(ve|on|f)s?=ADM
 Activites?=ACTV
+Actions?=ACT
+Accueil(s|lir|lie?s?)?=ACC
+Accompagnements?=ACP
 
-# --- 5. Abréviations usuelles -------------------------------------------------------------
-\bCIE\b=STE
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Termes simples conflictuels de niveau 1 à "raccourcir"
 
-# --- 6. Abréviations usuelles conflictuelles ------------------------------------------------
-# (aucune pour le moment)
+Reparations?=RPAR
+Non=NON
+Eaux?=EAU
+Culture(l(le)?)?s?=CULT
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Abréviations isolées
+
+NCA=NCA
+
+###############################################################################

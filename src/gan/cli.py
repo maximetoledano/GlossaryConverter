@@ -3,10 +3,10 @@
 
 Compatibilite conservee avec l'origine (cf. PDF p.9 et "Exemple lancement GAN") :
 
-    GAN_Convert_Texte_Abrev.py -c cdc.pgan
-    GAN_Convert_Texte_Abrev.py -c cdc.pgan -i donnees.txt -o synthese_conversions_pgan.xlsx
-    GAN_Convert_Texte_Abrev.py -a -p "/.-" -s 0 -c cdc.npgan
-    GAN_Convert_Texte_Abrev.py -a -p "/." -s 250 -c cdc.npgan -i donnees_codes_abreges.txt -o synthese_conversions_npgan.xlsx
+    GAN_Convert_Texte_Abrev.py -c glossaire.pgan
+    GAN_Convert_Texte_Abrev.py -c glossaire.pgan -i donnees.txt -o synthese_conversions_pgan.xlsx
+    GAN_Convert_Texte_Abrev.py -a -p "/.-" -s 0 -c glossaire.npgan
+    GAN_Convert_Texte_Abrev.py -a -p "/." -s 250 -c glossaire.npgan -i donnees_codes_abreges.txt -o synthese_conversions_npgan.xlsx
 
 Options longues equivalents (bonnes pratiques CLI) :
 
@@ -46,15 +46,15 @@ def construire_analyseur() -> argparse.ArgumentParser:
         ),
         epilog=(
             "Exemples :\n"
-            "  python -m gan -c config/cdc.pgan -i work/donnees.txt -o work/synthese.xlsx\n"
-            "  python -m gan -a -p \"/.\" -s 0 -c config/cdc.npgan -i work/donnees.txt -o work/synthese_npgan.xlsx"
+            "  python -m gan -c config/glossaire.pgan -i work/donnees.txt -o work/synthese.xlsx\n"
+            "  python -m gan -a -p \"/.\" -s 0 -c config/glossaire.npgan -i work/donnees.txt -o work/synthese_npgan.xlsx"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     analyseur.add_argument(
         "-c", "--gan", dest="fichier_gan", default=None,
-        help="Nom du fichier de configuration principal (GAN), ex. 'config/cdc.pgan' ou 'cdc.npgan'. "
-             "Defaut : 'config/cdc.pgan' (mode permissif) ou 'config/cdc.npgan' (mode abrégé).",
+        help="Nom du fichier de configuration principal (GAN), ex. 'config/glossaire.pgan' ou 'glossaire.npgan'. "
+             "Defaut : 'config/glossaire.pgan' (mode permissif) ou 'config/glossaire.npgan' (mode abrégé).",
     )
     analyseur.add_argument(
         "-i", "--entree", dest="fichier_entree", default=None,
@@ -136,7 +136,7 @@ def construire_parametres(arguments: argparse.Namespace) -> GanParameters:
     # Defauts dependants du mode (coherence avec l'origine).
     if arguments.fichier_gan is None:
         suffixe = "npgan" if params.mode_abrege else "pgan"
-        params.fichier_gan = f"config/cdc.{suffixe}"
+        params.fichier_gan = f"config/glossaire.{suffixe}"
     if arguments.fichier_sortie is None:
         params.appliquer_defauts_mode()
     params.valider()
@@ -144,7 +144,7 @@ def construire_parametres(arguments: argparse.Namespace) -> GanParameters:
 
 
 def normaliser_chemin_gan(valeur: str, repertoire_base: str) -> str:
-    """Accepte aussi bien 'config/cdc.pgan', 'cdc.pgan' que 'cdc.npgan' :
+    """Accepte aussi bien 'config/glossaire.pgan', 'glossaire.pgan' que 'glossaire.npgan' :
     un nom nu est resolu vers config/ (confort d'usage conserve de l'origine)."""
     candidat = Path(valeur)
     if candidat.exists() or candidat.is_absolute() or candidat.parent != Path("."):

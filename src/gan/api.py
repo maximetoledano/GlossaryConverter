@@ -54,7 +54,7 @@ class GanService:
         """Construit le service avec la stratification de configuration.
 
         Les mots-cles ecrasements correspondent aux champs de GanParameters
-        (ex. mode_abrege=True, fichier_gan="config/cdc.npgan", seuil_doublons=250).
+        (ex. mode_abrege=True, fichier_gan="config/glossaire.npgan", seuil_doublons=250).
         """
         try:
             params = GanParameters.charger(

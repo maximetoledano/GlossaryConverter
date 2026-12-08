@@ -10,7 +10,7 @@ API publique :
 
 Utilisation en ligne de commande :
 
-    python -m gan -c config/cdc.pgan -i work/donnees.txt -o work/synthese.xlsx
+    python -m gan -c config/glossaire.pgan -i work/donnees.txt -o work/synthese.xlsx
 """
 from .api import ErreurConfiguration, GanService, convertir_textes
 from .convertisseur import Convertisseur, LigneConversion, ResultatConversion

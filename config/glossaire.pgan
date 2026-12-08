@@ -1,77 +1,157 @@
 ###############################################################################
-# GAN PERMISSIF - Glossaire d'Abreviations Normalisées (mode permissif)
+# Glossaire d'Abréviations Normalisées Permissif (PGAN)
+# 
+# Terminologie des codes NAF INSEE
 #
-# Format : expression_régulière_candidate=abréviation_code_court_de_substitution
-# Commentaire : "#" jusqu'à la fin de la ligne.
-#
-# Structuration IMPOSÉE (cf. documentation, p.6) :
-#   1. Expressions composites
-#   2. Expressions composites conflictuelles
-#   3. Mots simples
-#   4. Mots simples conflictuels
-#   5. Abréviations usuelles
-#   6. Abréviations usuelles conflictuelles
-#
-# Contraintes :
-#   - ordre alphabétique INVERSÉ (Z puis Y, X ... jusqu'à A) au sein de
-#     chaque famille ;
-#   - expressions composites d'abord, puis mots simples, puis abréviations ;
-#   - convention permissive : abréviations en minuscules, préfixées d'une
-#     majuscule et suffixées d'un point (ex. "Actv.") ;
-#   - un code court vide signifie SUPPRESSION de la portion correspondante ;
-#   - le nettoyeur normalise les accents par défaut : déclarer les expressions
-#     SANS accents (voir config/exceptions.txt et guides/CONFIGURATION.md) ;
-#   - au sein d'une même famille, déclarer les formes les plus longues avant
-#     les formes courtes ("Morales?" avant "Morale") pour éviter qu'un motif
-#     court n'ombre une portion d'un motif long.
+# v0-1 2025-09-18
 ###############################################################################
 
-# --- 1. Expressions composites -----------------------------------------------
-Taxe sur la valeur ajoutee=Tva.
-Societe par actions simplifiee=Sas.
-Societe a responsabilite limitee=Sarl.
-Societe par actions simplifiees=Spas.
-Personne morale=Pm.
-Personne physique=Pp.
-Regime social general=Rsg.
-Chiffre d'affaires=Ch. A.
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Expressions usuelles
 
-# --- 2. Expressions composites conflictuelles ---------------------------------
-# "valeur ajoutee" ne doit pas etre abbrégée seules en dehors de l'expression
-# composite "Taxe sur la valeur ajoutee" traitée ci-dessus.
-Sur la valeur ajoutee=Sva.
+Taxes?\s*(Sur(\s*La)?)?\s*Valeur\s*Ajoutee=TVA
+Societes?\s*Civiles?\s*Immobilieres?=SCI
+Societes?\s*A?\s*Responsabilites?\s*Limitees?=SARL
+Securite\s*Sociale=SS
+Recherches?\s*(Et)?\s*Developpements?=RD
+Personnes?\s*Physiques?=PP
+Personnes?\s*Morales?=PM
+Mis(es?)?\s*A\s*Jour=maj.
+Inter\s*Entreprises?=Int-ent.
+Habitations?\s*A?\s*Loyers?\s*Moderes?=HLM
+Groupements?\s*Europeen\s*D?\s*Interets?\s*Economiques?=GEIE
+Groupements?\s*D?\s*Interets?\s*Publics?=GIP
+Groupements?\s*D?\s*Interets?\s*Economiques?=GIE
+Groupements?\s*Agricole\s*D?\s*Exploitations?\s*(En)?\s*Communs?=GAEC
+Espace\s*Economique\s*Europeen=EEE
+Entreprises?\s*Unipersonnelles?\s*A?\s*Responsabilites?\s*Limitees?=EURL
+Entreprises?\s*Individuelles?\s*A?\s*Responsabilites?\s*Limitees?=EIRL
+Entreprises?\s*Agricoles?\s*A?\s*Responsabilites?\s*Limitees?=EARL
+Comptes?\s*Rendu=CR
+Commerces?\s*(De)?\s*Gros=cg.
+Commerces?\s*(De)?\s*Details?=cd.
+Comites?\s*Socia(ux|l)\s*(Et)?\s*Economiques?=CSE
+Comites?\s*D?\s*Entreprises?=CE
+Chiffre\s*D?\s*Affaire=CA
+Cartes?\s*Bancaires?=CB
+Banque\s*De\s*France=BDF
+Autres?\s*Activites?=aa.
+Assurances?\s*(Et)?\s*Caisses?\s*(De)?\s*Retraite=ACR
 
-# --- 3. Mots simples ------------------------------------------------------------
-Usage=Usg.
-Soutien=Stn.
-Societes?=Ste.
-Services?=Srv.
-Propres?=Prp.
-Producteurs?=Prd.
-Physiques?=Phys.
-Personne(l(le)?)?s?=Pers.
-Morales?=Mor.
-Menages?=Mng.
-Indifferenciees?=Indif.
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Expressions usuelles conflictuelles de niveau 1
 
-# --- 4. Mots simples conflictuels ------------------------------------------------
-# Conflit documenté (PDF p.6) : "Eau" déclaré avant "Bureau" rendrait impossible
-# la bonne prise en compte de "Bureau" (contient la sous-chaîne "eau").
-# Le bloc conflictuel suivant inverse l'ordre : les formes longues/complexes
-# sont déclarées avant les motifs polluants.
-Bureautique=Bur.
-Bureaux?=Bur.
-Eaux?=Eaux.
-Entreprises?=Ste.
-Effets?=Efft.
-Chiffre=Ch.
-Autres?=Autr.
-Administratives?=Adm.
-Activites?=Actv.
+Valeur\s*Ajoutees?=VA
+Caisses?\s*(De)?\s*Retraite=cs.rtt.
 
-# --- 5. Abréviations usuelles -----------------------------------------------------
-# Convergence des formes déjà abrégées vers la forme normalisée.
-\bCie\b=Ste.
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Termes simples à "raccourcir"
 
-# --- 6. Abréviations usuelles conflictuelles ----------------------------------------
-# (aucune pour le moment)
+Voitures?=auto.
+Verres?=ver.
+Vehicules?=veh.
+Usages?=usg.
+Trava(ux|il)=trv.
+Transports?=trsp.
+Transformations?=trsf.
+Traitements?=trt.
+Telecom(munication)?s?=telco.
+Techniques?=tch.
+Superieure?s?=sup.
+Stock(age)?s?=stk.
+Specialis(te|ee?)s?=spec.
+Soutiens?=sout.
+Societes?=ste.
+Socia(ux|l(es?)?)=socl.
+Services?=srv.
+Secondaires?=sec.
+Scientifiques?=sci.
+Region(aux|al(es?)?)?=reg.
+Quincailleries?=quinc.
+Publicit(aire|e)s?=pubct.
+Publi(que|c)s?=pub.
+Propres?=prop.
+Programm(e|ation)s?=progm.
+Profession(nel(le)?)?s?=prof.
+Produ(it|ctrice|ction|cteur)s?=prd.
+Primaires?=prim.
+Preparations?=prep.
+Personne(l(le)?)?s?=pers.
+Peintures?=pein.
+Patrimoines?=patr.
+Organisations?=org.
+Ordinateurs?=ordi.
+Minera(ux|le?)=minr.
+Mesures?=mes.
+Menages?=mng.
+Matieres?=mat.
+Materi(el(le)?s?|aux)=matrl.
+Magasins?=mag.
+Machines?=mch.
+Locations?=loc.
+Libera(ux|les?)=lib.
+Juridiques?=jur.
+Judiciaires?=jud.
+Intermediaires?=intm.
+Instrument(ation)?s?=instm.
+Installations?=instl.
+Ingenieur(ie|e)?=ing.
+Informations?=info.
+Industrie(l(le)?)?s?=ind.
+Indifferenciee?s?=indif.
+Immobiliere?s?=immo.
+Hors=hs.
+Hebergements?=hbg.
+Groupe(ment)?s?=grp.
+Gestions?=gst.
+Genera(ux|liste|le?)s?=gen.
+Fournitures=frn.
+Financ(iere?|e)s?=fin.
+Fabrications?=fab.
+Extractions?=extrc.
+Exploitations?=expl.
+Exception(nel(le)?)?s?=excp.
+Etablissements?=etb.
+Equipements?=eqp.
+Entreprises?=ent.
+Entrepo(ts?|sage)=entp.
+Enseignements?=ens.
+Electr(on)?iques?=elec.
+Electricite=elec.
+Editions?=edt.
+Distributions?=dstb.
+Details?=det.
+Cooperatives?=coop.
+Constructions?=cst.
+Conservations?=csv.
+Connexes?=cnx.
+Commerces?=com.
+Cinema(tographique)?s?=cin.
+Chimiques?=chmq.
+Bijouteries?=bij.
+Auxiliaires?=aux.
+Autres?=autr.
+Automobiles?=auto.
+Attractions?=attrac.
+Assurances?=ass.
+Associati(ve|on|f)s?=assc.
+Articles?=art.
+Architect(ure|uraux|urales?|es?)=arc.
+Appareils?=app.
+Aliment(ation|aire)?s?=Alim.
+Agric(ulture|ole)s?=agr.
+Agences?=ag.
+Aerien(ne)?s?=aer.
+Administrati(ve|on|f)s?=adm.
+Activites?=actv.
+Actions?=act.
+Accueils?=acc.
+Accompagnements?=acp.
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# Termes simples conflictuels de niveau 1 à "raccourcir"
+
+Reparations?=rpar.
+Culture(l(le)?)?s?=cult.
+
+###############################################################################

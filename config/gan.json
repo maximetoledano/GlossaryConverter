@@ -1,5 +1,5 @@
 {
-  "fichier_gan": "config/cdc.pgan",
+  "fichier_gan": "config/glossaire.pgan",
   "fichier_entree": "work/donnees.txt",
   "fichier_sortie": "work/synthese_conversions_pgan.xlsx",
   "seuil_doublons": 32,

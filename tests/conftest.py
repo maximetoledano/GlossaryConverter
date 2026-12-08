@@ -18,32 +18,32 @@ if str(RACINE_PROJET / "src") not in sys.path:
 from gan.parameters import GanParameters  # noqa: E402
 
 GAN_PERMISSIF_MINI = """# Mini GAN permissif pour tests
-Taxe sur la valeur ajoutee=Tva.
-Chiffre d'affaires=Ch. A.
-Personne morale=Pm.
 Usage=Usg.
+Taxes?(sur(la)?)?valeurajoutee=TVA
+Personnes?morale=PM
 Societes?=Ste.
 Services?=Srv.
 Personne(l(le)?)?s?=Pers.
 Menages?=Mng.
-Bureautique=Bur.
+Eaux?=Eau
+Chiffred?affaire=CA
 Bureaux?=Bur.
-Eaux?=Eaux.
+Bureautique=Bur.
 Activites?=Actv.
 """
 
 GAN_ABREGE_MINI = """# Mini GAN non-permissif pour tests
-Taxe sur la valeur ajoutee=TVA
-Chiffre d'affaires=CAF
-Personne morale=PM
 Usage=USG
+Taxes?(sur(la)?)?valeurajoutee=TVA
+Personnes?morale=PM
 Societes?=STE
 Services?=SRV
-Personne(l(le)?)?s?=PRF
+Personne(l(le)?)?s?=PRS
 Menages?=MNG
-Bureautique=BUR
+Eaux?=EAU
+Chiffred?affaire=CA
 Bureaux?=BUR
-Eaux?=EAUX
+Bureautique=BUR
 Activites?=ACTV
 """
 

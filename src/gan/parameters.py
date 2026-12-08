@@ -77,7 +77,7 @@ class NettoyeurParameters:
 class GanParameters:
     """Ensemble complet des parametres d'execution de la solution GAN."""
 
-    fichier_gan: str = "config/cdc.pgan"
+    fichier_gan: str = "config/glossaire.pgan"
     """Chemin du fichier de configuration principal (glossaire GAN)."""
 
     fichier_entree: str = "work/donnees.txt"
