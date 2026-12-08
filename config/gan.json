@@ -1,0 +1,15 @@
+{
+  "fichier_gan": "config/cdc.pgan",
+  "fichier_entree": "work/donnees.txt",
+  "fichier_sortie": "work/synthese_conversions_pgan.xlsx",
+  "seuil_doublons": 32,
+  "mode_abrege": false,
+  "separateurs_autorises": "",
+  "separateur_abrev": "-",
+  "debug": false,
+  "fichier_exceptions": "config/exceptions.txt",
+  "nettoyeur": {
+    "normaliser_accents": true,
+    "supprimer_caracteres_speciaux": false
+  }
+}

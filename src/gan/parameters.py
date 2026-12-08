@@ -1,0 +1,248 @@
+# -*- coding: utf-8 -*-
+"""Parametres d'execution et de configuration de la solution GAN.
+
+Ce module centralise le parametrage via une stratification a quatre niveaux,
+du plus faible au plus fort :
+
+    1. valeurs par defaut (code) ;
+    2. fichier JSON de configuration (config/gan.json) ;
+    3. arguments de ligne de commande ;
+    4. arguments explicites passes a l'API.
+
+Bonnes pratiques appliquees : dataclasses (etats immuables cote moteur),
+pathlib pour les chemins, validation centralisee, aucune dependance externe.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Optional
+
+MODE_PERMISSIF = "permissif"
+MODE_ABREGE = "abrege"
+MODES_VALIDES = (MODE_PERMISSIF, MODE_ABREGE)
+
+#: Articles et prepositions usuels pris en compte (cf. documentation PDF, p.10).
+ARTICLES_PREPOSITIONS_DEFAUT = [
+    "une", "un", "vers", "toutes", "tout", "tous", "tant", "sur", "sous",
+    "quelles", "quelle", "quels", "quel", "que", "qu'", "pour", "par", "ou",
+    "les", "le", "la", "l'", "et", "entre", "en", "du", "dont", "des", "de",
+    "dans", "d'", "chez", "avec", "autour", "aupres", "aux", "au", "a",
+]
+
+#: Caracteres accentues pris en charge par le nettoyeur (cf. documentation PDF, p.10).
+CARACTERES_ACCENTUES_DEFAUT = list("àâäéèêëîïôöùûüçÀÂÄÉÈÊËÎÏÔÖÙÛÜÇ")
+
+#: Caracteres speciaux pris en charge (cf. documentation PDF, p.10).
+CARACTERES_SPECIAUX_DEFAUT = list('[](){}<>()!"#$%&*+-/' + chr(92) + ':.,;=@^_|~' + chr(39) + chr(96))
+
+
+@dataclass
+class NettoyeurParameters:
+    """Parametrage du nettoyage / normalisation du texte."""
+
+    normaliser_accents: bool = True
+    """Remplace les caracteres accentues par leur equivalente non accentuee
+    (NFD + suppression des diacritiques) avant application du glossaire.
+    Si positionne a False, les expressions regulieres du fichier GAN doivent
+    integrer elles-memes les formes accentuees."""
+
+    supprimer_caracteres_speciaux: bool = False
+    """Supprime de l'entree les caracteres speciaux listes dans exceptions.txt.
+    Desactive par defaut en mode permissif (les abréviations contiennent des
+    caracteres comme '.' ou '-'). En mode abrégé, les caractères non reconnus
+    sont de toute façon éliminés par l'algorithme."""
+
+    articles_prepositions: list = field(
+        default_factory=lambda: list(ARTICLES_PREPOSITIONS_DEFAUT)
+    )
+    """Mots ignores / supprimes car purement grammaticaux."""
+
+    caracteres_speciaux: list = field(
+        default_factory=lambda: list(CARACTERES_SPECIAUX_DEFAUT)
+    )
+
+    caracteres_accentues: list = field(
+        default_factory=lambda: list(CARACTERES_ACCENTUES_DEFAUT)
+    )
+
+    def __post_init__(self) -> None:
+        self.articles_prepositions = [str(m).strip().lower() for m in self.articles_prepositions if str(m).strip()]
+        self.caracteres_speciaux = [str(c) for c in self.caracteres_speciaux]
+        self.caracteres_accentues = [str(c) for c in self.caracteres_accentues]
+
+
+@dataclass
+class GanParameters:
+    """Ensemble complet des parametres d'execution de la solution GAN."""
+
+    fichier_gan: str = "config/cdc.pgan"
+    """Chemin du fichier de configuration principal (glossaire GAN)."""
+
+    fichier_entree: str = "work/donnees.txt"
+    """Chemin du dictionnaire de lignes en langage naturel a traiter."""
+
+    fichier_sortie: str = "work/synthese_conversions_pgan.xlsx"
+    """Chemin du fichier Excel de synthese produit en sortie."""
+
+    seuil_doublons: int = 32
+    """Longueur au-dela de laquelle les libelles obtenus apres traitement sont
+    juges comme identiques (troncature de la cle de detection des doublons et
+    du libelle affiche dans l'onglet Synthese). Une valeur <= 0 desactive la
+    troncature (libelles compares et affiches en integral)."""
+
+    mode_abrege: bool = False
+    """False : mode permissif (raccourcissement respectueux du texte).
+    True  : mode abrege / non-permissif (generation d'identifiants)."""
+
+    separateurs_autorises: str = ""
+    """Caracteres preserves tels quels en mode abrégé pour structurer
+    l'information (ex. '.' ou '/.'), cf. option '-p'."""
+
+    separateur_abrev: str = "-"
+    """Separateur utilisi en mode abrégé pour joindre les codes courts."""
+
+    debug: bool = False
+    """Active le mode debug (journalisation au niveau DEBUG)."""
+
+    fichier_config_json: Optional[str] = "config/gan.json"
+    """Fichier JSON de parametres par defaut (None pour desactiver)."""
+
+    fichier_exceptions: Optional[str] = "config/exceptions.txt"
+    """Fichier INI listant articles/prepositions, caracteres speciaux et
+    accentues (None pour desactiver et utiliser les valeurs par defaut)."""
+
+    fichier_log: Optional[str] = None
+    """Chemin optionnel du fichier de journalisation."""
+
+    repertoire_base: str = "."
+    """Repertoire de reference pour la resolution des chemins relatifs."""
+
+    nettoyeur: NettoyeurParameters = field(default_factory=NettoyeurParameters)
+
+    # ------------------------------------------------------------------
+    # Proprietes derives
+    # ------------------------------------------------------------------
+    @property
+    def mode(self) -> str:
+        return MODE_ABREGE if self.mode_abrege else MODE_PERMISSIF
+
+    # ------------------------------------------------------------------
+    # Resolution des chemins
+    # ------------------------------------------------------------------
+    def base(self) -> Path:
+        return Path(self.repertoire_base).resolve()
+
+    def chemin(self, valeur: str) -> Path:
+        """Resout un chemin relatif par rapport au repertoire de base."""
+        p = Path(valeur)
+        return p if p.is_absolute() else (self.base() / p)
+
+    @property
+    def chemin_gan(self) -> Path:
+        return self.chemin(self.fichier_gan)
+
+    @property
+    def chemin_entree(self) -> Path:
+        return self.chemin(self.fichier_entree)
+
+    @property
+    def chemin_sortie(self) -> Path:
+        return self.chemin(self.fichier_sortie)
+
+    @property
+    def chemin_config_json(self) -> Optional[Path]:
+        return None if self.fichier_config_json is None else self.chemin(self.fichier_config_json)
+
+    @property
+    def chemin_exceptions(self) -> Optional[Path]:
+        return None if self.fichier_exceptions is None else self.chemin(self.fichier_exceptions)
+
+    # ------------------------------------------------------------------
+    # Chargement stratifie et validation
+    # ------------------------------------------------------------------
+    @classmethod
+    def charger(
+        cls,
+        repertoire_base: str = ".",
+        fichier_config_json: Optional[str] = "config/gan.json",
+        ecrasements: Optional[dict] = None,
+    ) -> "GanParameters":
+        """Construit les parametres en appliquant la stratification :
+        defauts < fichier JSON < ecrasements explicites (CLI / API)."""
+        params = cls(repertoire_base=str(repertoire_base), fichier_config_json=fichier_config_json)
+        chemin_json = params.chemin_config_json
+        if chemin_json is not None and chemin_json.exists():
+            data = json.loads(chemin_json.read_text(encoding="utf-8-sig"))
+            if not isinstance(data, dict):
+                raise ValueError(f"Le fichier de configuration {chemin_json} doit contenir un objet JSON.")
+            params = cls._appliquer_dict(params, data, source=str(chemin_json))
+        if ecrasements:
+            params = cls._appliquer_dict(params, ecrasements, source="ecrasements explicites")
+        params.valider()
+        return params
+
+    @staticmethod
+    def _appliquer_dict(params: "GanParameters", data: dict, source: str) -> "GanParameters":
+        champs_nettoyeur = {f for f in NettoyeurParameters.__dataclass_fields__}
+        for cle, valeur in data.items():
+            if cle == "mode":
+                continue  # propriete derivee (lecture seule), ignoree a l'ecriture
+            if cle == "nettoyeur" and isinstance(valeur, dict):
+                for sous_cle, sous_valeur in valeur.items():
+                    if sous_cle in champs_nettoyeur:
+                        setattr(params.nettoyeur, sous_cle, sous_valeur)
+                    else:
+                        raise ValueError(f"Cle nettoyeur inconnue dans {source} : {sous_cle!r}")
+            elif cle in GanParameters.__dataclass_fields__:
+                setattr(params, cle, valeur)
+            else:
+                raise ValueError(f"Cle de configuration inconnue dans {source} : {cle!r}")
+        return params
+
+    def valider(self) -> None:
+        """Valite les parametres et leve une erreur explicite en cas d'anomalie."""
+        if self.seuil_doublons < 0:
+            raise ValueError(f"seuil_doublons doit etre >= 0 (recu : {self.seuil_doublons}).")
+        if not self.separateur_abrev:
+            raise ValueError("separateur_abrev ne peut pas etre vide.")
+        if self.separateur_abrev in self.separateurs_autorises:
+            raise ValueError(
+                f"Le separateur d'abréviation {self.separateur_abrev!r} ne peut pas figurer "
+                "dans les séparateurs autorisés (-p)."
+            )
+        if len(set(self.separateurs_autorises)) != len(self.separateurs_autorises):
+            raise ValueError("separateurs_autorises contient des doublons de caractères.")
+
+    def appliquer_defauts_mode(self) -> None:
+        """Adapte le nom de sortie par defaut au mode actif (coherence avec le PDF)."""
+        if self.fichier_sortie in ("work/synthese_conversions_pgan.xlsx", "synthese_conversions_pgan.xlsx"):
+            suffixe = "npgan" if self.mode_abrege else "pgan"
+            self.fichier_sortie = f"work/synthese_conversions_{suffixe}.xlsx"
+
+    def vers_dictionnaire(self) -> dict:
+        """Serialisation complete (pour API REST / diagnostics)."""
+        data = asdict(self)
+        data["mode"] = self.mode  # propriete derivee, incluse pour lisibilite
+        return data
+
+    @classmethod
+    def depuis_dictionnaire(cls, data: dict) -> "GanParameters":
+        params = cls()
+        return cls._appliquer_dict(params, data, source="dictionnaire")
+
+    def copie(self, **ecrasements: Any) -> "GanParameters":
+        """Retourne une copie des parametres avec ecrasements ponctuels."""
+        import copy as _copy
+        nouvelle = _copy.deepcopy(self)
+        for cle, valeur in ecrasements.items():
+            if cle == "nettoyeur" and isinstance(valeur, dict):
+                for sous_cle, sous_valeur in valeur.items():
+                    setattr(nouvelle.nettoyeur, sous_cle, sous_valeur)
+            elif hasattr(nouvelle, cle):
+                setattr(nouvelle, cle, valeur)
+            else:
+                raise ValueError(f"Parametre inconnu : {cle!r}")
+        nouvelle.valider()
+        return nouvelle

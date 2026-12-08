@@ -1,0 +1,30 @@
+###############################################################################
+# Exceptions et paramétrages du nettoyeur GAN
+#
+# Format texte simple, encodage UTF-8, sections entre crochets.
+# Les valeurs d'une section forment une liste séparée par des virgules,
+# sur une ou plusieurs lignes. Les lignes vides et les commentaires "#" sont
+# ignorés. Échappements : "\," désigne la virgule elle-même, "\\" désigne
+# l'antislash. Les listes sont FUSIONNÉES avec les valeurs par défaut du
+# programme (comportement modifiable en API : fusionner=False).
+#
+# Sections connues :
+#   [articles_prepositions]  mots grammaticaux ignorés/supprimés ;
+#   [caracteres_speciaux]    caractères supprimés de l'entrée si le
+#                            nettoyeur est paramétré pour (défaut : non) ;
+#   [caracteres_accentues]   caractères accentués normalisés (NFD) avant
+#                            application du glossaire.
+###############################################################################
+
+[articles_prepositions]
+une, un, vers, toutes, tout, tous, tant, sur, sous, quelles, quelle, quels,
+quel, que, qu', pour, par, ou, les, le, la, l', et, entre, en, du, dont,
+des, de, dans, d', chez, avec, autour, aupres, aux, au, a
+
+[caracteres_speciaux]
+[, ], (, ), {, }, <, >, !, ", #, $, %, &, *, +, -, /, \\, :, ., \,, ;, =,
+@, ^, _, |, ~, ', `
+
+[caracteres_accentues]
+à, â, ä, é, è, ê, ë, î, ï, ô, ö, ù, û, ü, ç,
+À, Â, Ä, É, È, Ê, Ë, Î, Ï, Ô, Ö, Ù, Û, Ü, Ç

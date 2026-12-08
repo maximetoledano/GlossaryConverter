@@ -1,0 +1,54 @@
+###############################################################################
+# GAN NON-PERMISSIF - Glossaire d'Abreviations Normalisées (mode abrégé)
+#
+# Format : expression_régulière_candidate=CODE_COURT
+# Convention non-permissive : codes courts en MAJUSCULES.
+# Structuration imposée (cf. documentation, p.6), ordre alphabétique inversé,
+# formes longues avant formes courtes, un code court vide = SUPPRESSION.
+# Ce fichier sert de glossaire de RÉFÉRENCE : le GAN permissif associé en
+# est déduit (cf. guides/MAINTENANCE.md).
+###############################################################################
+
+# --- 1. Expressions composites ----------------------------------------------------
+Taxe sur la valeur ajoutee=TVA
+Societe par actions simplifiee=SAS
+Societe a responsabilite limitee=SARL
+Societe par actions simplifiees=SPAS
+Personne morale=PM
+Personne physique=PHP
+Regime social general=RSG
+Chiffre d'affaires=CAF
+
+# --- 2. Expressions composites conflictuelles ---------------------------------------
+Sur la valeur ajoutee=SV
+
+# --- 3. Mots simples -----------------------------------------------------------------
+Usage=USG
+Soutien=STN
+Societes?=STE
+Services?=SRV
+Propres?=PRP
+Producteurs?=PRD
+Physiques?=PH
+Personne(l(le)?)?s?=PRF
+Morales?=MR
+Menages?=MNG
+Indifferenciees?=IND
+
+# --- 4. Mots simples conflictuels ------------------------------------------------------
+# Même conflit "Eau"/"Bureau" que le GAN permissif : formes longues avant motifs polluants.
+Bureautique=BUR
+Bureaux?=BUR
+Eaux?=EAUX
+Entreprises?=STE
+Effets?=EFF
+Chiffre=CH
+Autres?=OTR
+Administratives?=ADM
+Activites?=ACTV
+
+# --- 5. Abréviations usuelles -------------------------------------------------------------
+\bCIE\b=STE
+
+# --- 6. Abréviations usuelles conflictuelles ------------------------------------------------
+# (aucune pour le moment)
