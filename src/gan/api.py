@@ -127,7 +127,7 @@ class GanService:
         if not chemin_entree.exists():
             raise ErreurConfiguration(f"Fichier d'entree introuvable : {chemin_entree}")
         contenu = chemin_entree.read_text(encoding="utf-8-sig")
-        lignes = [ligne for ligne in contenu.splitlines() if ligne.strip()]
+        lignes = ["".join(ligne.split()) for ligne in contenu.splitlines() if ligne.strip()]
         resultat = self.convertisseur.convertir(lignes)
         from .excel_export import ExporteurExcel
         exporteur = ExporteurExcel(glossaire=self.glossaire)
