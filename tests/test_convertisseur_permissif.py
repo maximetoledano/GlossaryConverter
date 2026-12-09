@@ -28,13 +28,13 @@ def test_exemple_documente_pdf(convertisseur):
 def test_expression_composite_permissive(params_permissif):
     convertisseur = Convertisseur.depuis_fichiers(params_permissif)
     ligne = convertisseur.convertir_ligne("Taxe sur la valeur ajoutee")
-    assert ligne.libelle_brut_sortie == "Tva."
+    assert ligne.libelle_brut_sortie == "T.V.A."
 
 
 def test_composite_chiffre_affaires_protegee(params_permissif):
     convertisseur = Convertisseur.depuis_fichiers(params_permissif)
     ligne = convertisseur.convertir_ligne("Chiffre d'affaires")
-    assert ligne.libelle_brut_sortie == "Ch. A."
+    assert ligne.libelle_brut_sortie == "C.A."
 
 
 def test_abreviation_monosyllabique_non_supprimee(params_permissif):

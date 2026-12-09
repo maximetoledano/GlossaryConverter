@@ -19,14 +19,15 @@ from gan.parameters import GanParameters  # noqa: E402
 
 GAN_PERMISSIF_MINI = """# Mini GAN permissif pour tests
 Usage=Usg.
-Taxes?(sur(la)?)?valeurajoutee=TVA
-Personnes?morale=PM
+Taxes?(Sur(La)?)?ValeurAjoutee=T.V.A.
+Personnes?Physiques?=Pers.Phys.
+Personnes?Morales?=Pers.Mora.
 Societes?=Ste.
 Services?=Srv.
 Personne(l(le)?)?s?=Pers.
 Menages?=Mng.
 Eaux?=Eau
-Chiffred?affaire=CA
+ChiffreD?Affaire=C.A.
 Bureaux?=Bur.
 Bureautique=Bur.
 Activites?=Actv.
@@ -34,22 +35,21 @@ Activites?=Actv.
 
 GAN_ABREGE_MINI = """# Mini GAN non-permissif pour tests
 Usage=USG
-Taxes?(sur(la)?)?valeurajoutee=TVA
-Personnes?morale=PM
+Taxes?(Sur(La)?)?ValeurAjoutee=TVA
+Personnes?Physiques?=PP
+Personnes?Morales?=PM
 Societes?=STE
 Services?=SRV
 Personne(l(le)?)?s?=PRS
 Menages?=MNG
 Eaux?=EAU
-Chiffred?affaire=CA
+Chiffred?Affaire=CA
 Bureaux?=BUR
 Bureautique=BUR
 Activites?=ACTV
 """
 
-EXCEPTIONS_MINI = """[articles_prepositions]
-des, de, et, les, le, la, aux, au, a, en, pour, par, ou, du, d', l', qu'
-"""
+EXCEPTIONS_MINI = ""
 
 
 @pytest.fixture

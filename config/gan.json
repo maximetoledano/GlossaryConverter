@@ -1,7 +1,7 @@
 {
-  "fichier_gan": "config/glossaire.pgan",
+  "fichier_gan": "config/glossaire.npgan",
   "fichier_entree": "work/donnees.txt",
-  "fichier_sortie": "work/synthese_conversions_pgan.xlsx",
+  "fichier_sortie": "work/synthese_conversions_npgan.xlsx",
   "seuil_doublons": 32,
   "mode_abrege": false,
   "separateurs_autorises": "",
