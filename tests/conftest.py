@@ -17,16 +17,16 @@ if str(RACINE_PROJET / "src") not in sys.path:
 
 from gan.parameters import GanParameters  # noqa: E402
 
-GAN_PERMISSIF_MINI = """# Mini GAN permissif pour tests
+GAN_PERMISSIF_MINI = r"""# Mini GAN permissif pour tests
 Usage=Usg.
-Taxes?\s(Sur\s(La)?)?\sValeur\sAjoutee=TVA
-Personnes?\sPhysiques?=Pers.Phys.
-Personnes?\sMorales?=Pers.Mora.
+Taxes?\s*(Sur\s*(La)?)?\s*Valeur\s*Ajoutee=TVA
+Personnes?\s*Physiques?=Pers.Phys.
+Personnes?\s*Morales?=Pers.Mora.
 Societes?=Ste.
 Services?=Srv.
 Personne(l(le)?)?s?=Pers.
 Menages?=Mng.
-Chiffres?\sD?\sAffaires?=CA
+Chiffres?\s*D?\s*Affaires?=CA
 Bureautique=Bur.
 Bureaux?=Bur.
 Activites?=Actv.
@@ -34,16 +34,16 @@ Activites?=Actv.
 Eaux?=Eau
 """
 
-GAN_ABREGE_MINI = """# Mini GAN non-permissif pour tests
+GAN_ABREGE_MINI = r"""# Mini GAN non-permissif pour tests
 Usage=USG
-Taxes?\s(Sur\s(La)?)?\sValeur\sAjoutee=TVA
-Personnes?\sPhysiques?=PP
-Personnes?\sMorales?=PM
+Taxes?\s*(Sur\s*(La)?)?\s*Valeur\s*Ajoutee=TVA
+Personnes?\s*Physiques?=PP
+Personnes?\s*Morales?=PM
 Societes?=STE
 Services?=SRV
 Personne(l(le)?)?s?=PRS
 Menages?=MNG
-Chiffres?\sD?\sAffaires?=CA
+Chiffres?\s*D?\s*Affaires?=CA
 Bureautique=BUR
 Bureaux?=BUR
 Activites?=ACTV

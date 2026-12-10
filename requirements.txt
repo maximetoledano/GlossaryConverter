@@ -6,7 +6,6 @@ click==8.5.1
 colorama==0.4.6
 et_xmlfile==2.0.0
 fastapi==0.165.2
--e git+https://github.com/maximetoledano/GlossaryConverter.git@b1e471ad1707526bebc10534f239415d086e6dc1#egg=gan_abreviations
 h11==0.16.0
 httpcore==1.0.9
 httpx==0.29.0

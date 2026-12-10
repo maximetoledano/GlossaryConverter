@@ -24,15 +24,34 @@ def test_preparer_sans_normalisation_des_accents():
     assert Nettoyeur(params).preparer("Ménages") == "Ménages"
 
 
-def test_caracteres_speciaux_non_supprimes_par_defaut(nettoyeur):
+def test_caracteres_speciaux_non_supprimes_quand_desactive():
+    # Le drapeau False doit etre respecte : les caracteres speciaux sont conserves
+    # (seule la normalisation des accents s'applique).
     params = NettoyeurParameters(supprimer_caracteres_speciaux=False)
-    assert nettoyeur.preparer("Activités (neuf)") == "Activites (neuf)"
+    assert Nettoyeur(params).preparer("Activités (neuf)") == "Activites (neuf)"
+
+
+def test_separateurs_autorises_proteges_malgre_la_suppression():
+    # Avec supprimer_caracteres_speciaux=True, les separateurs_autorises (-p)
+    # ne doivent pas etre rasterises.
+    params = NettoyeurParameters(supprimer_caracteres_speciaux=True,
+                                 separateurs_autorises="/")
+    assert Nettoyeur(params).preparer("Activites / Menages") == "Activites / Menages"
 
 
 def test_caracteres_speciaux_supprimes_si_active():
     params = NettoyeurParameters(supprimer_caracteres_speciaux=True)
     texte = Nettoyeur(params).preparer("Activités (neuf) [test]")
     assert "(" not in texte and ")" not in texte and "[" not in texte
+
+
+def test_elision_conservee_ou_supprimee_selon_le_drapeau():
+    # L'apostrophe d'elision ("d'") est un caractere special : son sort depend
+    # du drapeau supprimer_caracteres_speciaux.
+    params_desactive = NettoyeurParameters(supprimer_caracteres_speciaux=False)
+    assert Nettoyeur(params_desactive).preparer("d'affaires") == "d'affaires"
+    params_active = NettoyeurParameters(supprimer_caracteres_speciaux=True)
+    assert Nettoyeur(params_active).preparer("d'affaires") == "daffaires"
 
 
 def test_est_mot_grammatical_articles(nettoyeur):
