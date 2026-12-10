@@ -1,7 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Glossaire d'Abreviations Normalisees (GAN) - solution optimisee et paramétrable.
+"""Glossaire d'Abréviations Normalisées (GAN) — solution optimisée et paramétrable.
 
-API publique :
+Le paquet ``gan`` convertit des lignes de texte en langage naturel (nomenclatures,
+libellés métiers…) en libellés abrégés (mode **permissif**, défaut) ou en codes
+cours identifiants (mode **abrégé** / non-permissif, option CLI ``-a``).
+
+API publique (façade recommandée) :
 
     from gan import GanService, GanParameters, Glossaire, Convertisseur
 
@@ -11,6 +15,10 @@ API publique :
 Utilisation en ligne de commande :
 
     python -m gan -c config/glossaire.pgan -i work/donnees.txt -o work/synthese.xlsx
+
+La configuration est stratifiée (défauts < JSON < CLI < API) et validée ; la
+solution ne lit aucune variable d'environnement. Documentation détaillée dans
+``guides/`` (UTILISATION, CONFIGURATION, CONCEPTION, MAINTENANCE, TESTS).
 """
 from .api import ErreurConfiguration, GanService, convertir_textes
 from .convertisseur import Convertisseur, LigneConversion, ResultatConversion
@@ -26,6 +34,7 @@ from .parameters import (
     NettoyeurParameters,
 )
 
+#: Version du paquet (symétrique de ``gan.cli.VERSION`` et de l'API REST).
 __version__ = "2.0.0"
 
 __all__ = [

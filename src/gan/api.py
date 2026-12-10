@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """API programme (façade) de la solution GAN.
 
-Point d'entree unique pour consommer la solution hors ligne de commande :
+Point d'entrée unique pour consommer la solution hors ligne de commande :
 
     from gan import GanService, GanParameters
 
@@ -10,8 +10,12 @@ Point d'entree unique pour consommer la solution hors ligne de commande :
     for ligne in resultat.lignes:
         print(ligne.libelle_brut_sortie)
 
-L'API respecte la meme stratification de configuration que la CLI :
-defauts < config/gan.json < arguments explicites.
+L'API respecte la même stratification de configuration que la CLI :
+défauts < ``config/gan.json`` < arguments explicites.
+
+La façade encapsule le chargement paresseux du glossaire et des exceptions,
+la conversion (deux modes), l'export Excel et la mise à jour de la
+configuration (revalidation systématique).
 """
 from __future__ import annotations
 
@@ -25,13 +29,28 @@ from .parameters import GanParameters
 
 
 class ErreurConfiguration(Exception):
-    """Erreur de configuration ou de paramétrage de la solution GAN."""
+    """Erreur de configuration ou de paramétrage de la solution GAN.
+
+    Enveloppe de première intention exposée aux appelants de l'API (erreurs
+    de glossaire, d'exceptions, de validation ou de fichiers).
+    """
 
 
 class GanService:
-    """Façade orientée usage : conversion, configuration, diagnostics."""
+    """Façade orientée usage : conversion, configuration, diagnostics.
+
+    Attributes:
+        params: paramètres courants (:class:`~gan.parameters.GanParameters`),
+            remplacés à chaque mise à jour validée.
+    """
 
     def __init__(self, params: GanParameters):
+        """Construit le service et configure la journalisation.
+
+        Args:
+            params: paramètres déjà validés (cf.
+                :meth:`GanParameters.valider`).
+        """
         self.params = params
         self._journal = configurer_journalisation(
             debug=params.debug,
@@ -71,14 +90,20 @@ class GanService:
     # ------------------------------------------------------------------
     @property
     def config(self) -> dict:
-        """Renvoie la configuration courante, serialisee (JSON-compatible)."""
+        """Configuration courante, sérialisée (JSON-compatible), incluant la
+        clé dérivée ``mode``."""
         return self.params.vers_dictionnaire()
 
     def mettre_a_jour_config(self, **nouveaux) -> dict:
-        """Ecrasement ponctuel de parametres, suivi d'une revalidation.
+        """Écrasement ponctuel de paramètres, suivi d'une revalidation.
 
-        Exemple: service.mettre_a_jour_config(mode_abrege=True,
-                                              separateurs_autorises="/.")
+        Le moteur est alors reconstruit au prochain accès (paresseux).
+
+        Exemple: ``service.mettre_a_jour_config(mode_abrege=True,
+        separateurs_autorises="/.")``
+
+        Raises:
+            ErreurConfiguration: paramètre inconnu ou validation échouée.
         """
         try:
             self.params = self.params.copie(**nouveaux)
@@ -89,7 +114,8 @@ class GanService:
         return self.config
 
     def recharger(self) -> None:
-        """Force le rechargement du glossaire et des exceptions."""
+        """Force le rechargement du glossaire et des exceptions au prochain
+        accès (utile après un changement de fichier GAN à chaud)."""
         self._convertisseur = None
         self._glossaire = None
 
@@ -98,6 +124,8 @@ class GanService:
     # ------------------------------------------------------------------
     @property
     def convertisseur(self) -> Convertisseur:
+        """Moteur de conversion, construit paresseusement à partir des
+        paramètres courants (glossaire + exceptions)."""
         if self._convertisseur is None:
             self._convertisseur = Convertisseur.depuis_fichiers(self.params)
             self._glossaire = self._convertisseur.glossaire
@@ -105,15 +133,18 @@ class GanService:
 
     @property
     def glossaire(self) -> Glossaire:
-        _ = self.convertisseur  # declenche le chargement
+        """Glossaire chargé et validé (déclenche le chargement paresseux)."""
+        _ = self.convertisseur
         return self._glossaire
 
     def mots_candidats(self) -> dict:
-        """Convergence code court -> mots candidats (onglet Excel 'Mots candidats')."""
+        """Convergence code court -> mots candidats (onglet Excel « Mots
+        candidats », endpoint REST ``/mots-candidats``)."""
         return self.glossaire.mots_candidats()
 
     def convertir_textes(self, lignes: Iterable[str]) -> ResultatConversion:
-        """Convertit une liste de lignes en langage naturel."""
+        """Convertit une liste de lignes en langage naturel (aucune entrée
+        n'est lue sur disque ; la sortie Excel n'est pas produite)."""
         lignes = list(lignes)
         self._journal.info(
             "Conversion de %d ligne(s) en mode %s", len(lignes), self.params.mode
@@ -121,7 +152,15 @@ class GanService:
         return self.convertisseur.convertir(lignes)
 
     def convertir_fichier(self, entree: Optional[str] = None, sortie_excel: Optional[str] = None) -> ResultatConversion:
-        """Convertit le fichier d'entree et genere le classeur Excel de synthese."""
+        """Convertit le fichier d'entrée et génère le classeur Excel de synthèse.
+
+        Args:
+            entree: chemin du dictionnaire à traiter (défaut : ``-i`` / JSON).
+            sortie_excel: chemin du classeur de sortie (défaut : ``-o`` / JSON).
+
+        Raises:
+            ErreurConfiguration: fichier d'entrée introuvable.
+        """
         chemin_entree = self.params.chemin(entree) if entree else self.params.chemin_entree
         chemin_sortie = self.params.chemin(sortie_excel) if sortie_excel else self.params.chemin_sortie
         if not chemin_entree.exists():
@@ -136,10 +175,11 @@ class GanService:
         return resultat
 
 def convertir_textes(lignes: Iterable[str], **parametres) -> ResultatConversion:
-    """Raccourci fonction : conversion immediate avec parametres ponctuels.
+    """Raccourci fonctionnel : conversion immédiate avec paramètres ponctuels.
 
-    Les erreurs de glossaire ou d'exceptions sont enveloppees dans une
-    ErreurConfiguration pour presenter une API d'erreur unique.
+    Les mots-clés sont ceux de :meth:`GanService.depuis_configuration`.
+    Les erreurs de glossaire ou d'exceptions sont enveloppées dans une
+    :class:`ErreurConfiguration` pour présenter une API d'erreur unique.
     """
     from .exceptions import ErreurExceptions
     from .glossaire import ErreurGlossaire

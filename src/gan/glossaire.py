@@ -1,18 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Lecture, validation et reconstitution du glossaire d'abreviations normalisees.
+"""Lecture, validation et reconstitution du glossaire d'abréviations normalisées (GAN).
 
-Format d'un fichier GAN (cf. documentation PDF) :
+Format d'un fichier GAN (cf. document de référence, PDF) :
 
-    expression_reguliere_candidate=abreviation_code_court_de_substitution
+    expression_régulière_candidate=abréviation_code_court_de_substitution
 
-- Les commentaires sont pris en compte sous la forme "# commentaire jusqu'a la
-  fin de la ligne".
-- L'ordre des lignes est important : ordre alphabetique inverse, expressions
-  composites d'abord, puis mots simples, puis abreviations usuelles, chaque
-  famille pouvant etre suivie de blocs conflictuels.
-- Convention permissive : abreviations en minuscules, majuscule initiale,
-  point final (ex. "Actv.").
-- Convention non-permissive : codes courts en majuscules (ex. "ACTV").
+- les commentaires sont pris en compte sous la forme « # commentaire jusqu'à
+  la fin de la ligne » (y compris en cours de ligne) ;
+- le séparateur est le **premier** ``=`` : l'abréviation peut contenir ``=`` ;
+- l'ordre des lignes est important : ordre alphabétique inversé, expressions
+  composites d'abord, puis mots simples, puis abréviations usuelles, chaque
+  famille pouvant être suivie de blocs conflictuels ;
+- convention permissive (``glossaire.pgan``) : abréviations en minuscules,
+  majuscule initiale, point final (ex. « Actv. ») ;
+- convention non-permissive (``glossaire.npgan``) : codes courts en
+  MAJUSCULES (ex. « ACTV »).
 """
 from __future__ import annotations
 
@@ -23,7 +25,13 @@ from typing import Iterable, Optional
 
 
 class ErreurGlossaire(Exception):
-    """Erreur de lecture ou de validation d'un fichier GAN."""
+    """Erreur de lecture ou de validation d'un fichier GAN.
+
+    Attributes:
+        message: description lisible de l'anomalie détectée.
+        ligne: numéro de ligne fautif (1-based) lorsque connu.
+        chemin: fichier GAN concerné, lorsque connu.
+    """
 
     def __init__(self, message: str, ligne: Optional[int] = None, chemin: Optional[str] = None):
         self.message = message
@@ -36,7 +44,17 @@ class ErreurGlossaire(Exception):
 
 @dataclass(frozen=True)
 class EntreeGlossaire:
-    """Une declaration du fichier GAN : regex candidate -> code court."""
+    """Une déclaration du fichier GAN : expression régulière candidate -> code court.
+
+    Attributes:
+        numero_ligne: numéro de ligne dans le fichier source (1-based), pour
+            les messages d'erreur et les avertissements.
+        motif: expression régulière telle que déclarée (compilée avec
+            :data:`re.IGNORECASE`).
+        abreviation: chaîne de substitution ; vide ⇒ suppression de la portion
+            reconnue (voir :attr:`est_vide`).
+        regex: motif précompilé (insensible à la casse).
+    """
 
     numero_ligne: int
     motif: str
@@ -45,19 +63,25 @@ class EntreeGlossaire:
 
     @property
     def est_vide(self) -> bool:
-        """Declaration dont l'abreviation est vide : la portion correspondante
-        du texte est supprimee (utile en mode permissif pour les ponctuateurs)."""
+        """True si l'abréviation déclarée est vide : la portion correspondante
+        du texte est alors supprimée (utile en mode permissif pour les
+        ponctuateurs et les termes à effacer)."""
         return self.abreviation.strip() == ""
 
 
 class Glossaire:
-    """Collection ordonnee d'entrees GAN, compilees et validees.
+    """Collection ordonnée d'entrées GAN, compilées et validées.
 
-    L'ordre de declaration est preserve : c'est lui qui arbitre les conflits
-    entre expressions (mecanisme documente des "blocs conflictuels").
+    L'ordre de déclaration est préservé : c'est lui qui arbitre les conflits
+    entre expressions (mécanisme documenté des « blocs conflictuels »).
     """
 
     def __init__(self, entrees: Iterable[EntreeGlossaire], chemin: Optional[str] = None):
+        """Args:
+            entrees: entrées dans leur ordre de déclaration (préservez-le).
+            chemin: fichier source d'où provient le glossaire (traçabilité des
+                avertissements et erreurs).
+        """
         self._entrees = list(entrees)
         self.chemin = chemin
 
@@ -66,12 +90,16 @@ class Glossaire:
     # ------------------------------------------------------------------
     @property
     def entrees(self) -> list:
+        """Copie defensive de la liste ordonnée des entrées déclarées."""
         return list(self._entrees)
 
     def __len__(self) -> int:
+        """Nombre de déclarations valides du glossaire."""
         return len(self._entrees)
 
     def __iter__(self):
+        """Parcours des entrées dans l'ordre de déclaration (ordre d'arbitrage
+        des conflits entre expressions)."""
         return iter(self._entrees)
 
     # ------------------------------------------------------------------
@@ -97,6 +125,17 @@ class Glossaire:
 
     @classmethod
     def depuis_texte(cls, contenu: str, chemin: Optional[str] = None) -> "Glossaire":
+        """Construit un glossaire à partir d'un texte brut (pas de disque).
+
+        Args:
+            contenu: contenu d'un fichier GAN (lignes ``motif=abréviation``,
+                commentaires « # », lignes vides ignorées).
+            chemin: nom du fichier source, utilisé dans les messages d'erreur.
+
+        Raises:
+            ErreurGlossaire: séparateur absent, motif vide, regex invalide ou
+                motif pouvant correspondre à la chaîne vide (avec n° de ligne).
+        """
         entrees: list = []
         for numero, ligne_brute in enumerate(contenu.splitlines(), start=1):
             entree = cls._analyser_ligne(ligne_brute, numero, chemin)
@@ -107,6 +146,16 @@ class Glossaire:
 
     @classmethod
     def _analyser_ligne(cls, ligne_brute: str, numero: int, chemin: Optional[str]):
+        """Analyse une ligne brute du fichier GAN.
+
+        Returns:
+            :class:`EntreeGlossaire` si la ligne porte une déclaration valide,
+            ``None`` si la ligne est vide ou entièrement commentée.
+
+        Raises:
+            ErreurGlossaire: déclaration invalide (séparateur ``=`` absent,
+                motif vide, regex invalide ou correspondant à la chaîne vide).
+        """
         ligne = ligne_brute.strip()
         # Commentaire : "#" jusqu'a la fin de la ligne (y compris en cours de
         # ligne). Limite documentee : un "#" literal dans une regex doit etre
@@ -143,8 +192,13 @@ class Glossaire:
     # Diagnostics
     # ------------------------------------------------------------------
     def avertissements(self) -> list:
-        """Detecte les declarations suspectes (doublons de motifs, motifs
-        potentiellement ombreés par une declaration anterieure)."""
+        """Détecte les déclarations suspectes (motifs dupliqués, susceptibles
+        de masquer une déclaration antérieure).
+
+        Returns:
+            Liste de messages d'avertissement (journalisés en WARNING au
+            chargement par :meth:`gan.convertisseur.Convertisseur.depuis_fichiers`).
+        """
         alertes: list = []
         motifs_vus: dict = {}
         for entree in self._entrees:
@@ -161,9 +215,19 @@ class Glossaire:
     # Reconstitution (onglet "Mots candidats")
     # ------------------------------------------------------------------
     def mots_candidats(self) -> dict:
-        """Retourne, pour chaque abreviation, l'ensemble des mots ou expressions
-        candidats reconnus, reconstruits a partir des expressions regulieres
-        (developpement des optionnalites '?' et des groupes)."""
+        """Retourne, pour chaque abréviation, l'ensemble des mots ou expressions
+        candidats reconnus, reconstruits à partir des expressions régulières
+        (développement des optionnalités « ? » et des groupes).
+
+        C'est la fonctionnalité dite « reverse » du programme d'origine ; elle
+        alimente l'onglet Excel « Mots candidats » et le endpoint REST
+        ``/mots-candidats``.
+
+        Returns:
+            Dictionnaire ``{abréviation: [mots candidats]}``, trié par clé
+            (insensible à la casse) ; l'abréviation vide est regroupée sous la
+            clé « (suppression) ».
+        """
         from .mots_candidats import analyser_pattern
 
         convergence: dict = {}

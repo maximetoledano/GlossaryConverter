@@ -1,29 +1,42 @@
 # -*- coding: utf-8 -*-
-"""Reconstitution des mots candidats a partir des expressions regulieres GAN.
+"""Reconstitution des mots candidats à partir des expressions régulières GAN.
 
-Fonctionnalite appelee "reverse" dans la version d'origine : pour chaque
-abreviation, elle liste les mots ou expressions concrets que l'expression
-reguliere est censee couvrir, en developpant les optionnalites (suffixe '?')
-et les groupes entre parentheses, y compris imbriques.
+Fonctionnalité appelée « reverse » dans la version d'origine : pour chaque
+abréviation, elle liste les mots ou expressions concrets que l'expression
+régulière est censée couvrir, en développant les optionnalités (suffixe « ? »)
+et les groupes entre parenthèses, y compris imbriqués.
 
-Exemple documente (cf. PDF, p.10) :
+Exemple documenté (cf. PDF, p.10) :
 
     "Personne(l(le)?)?s?"  ->  personnelles, personnelle, personnels,
                                 personnel, personnes, personne
 
-Implementation : mini-analyseur recursif borne (profondeur maximale) couvrant
-les constructions utilisees dans les fichiers GAN : litteraux, optionnalites
-'?', groupes '(...)' optionnels ou non, alternances '|', classes de
-caracteres et echappements. Les metamaracteres plus avances ('*', '+',
-'{n,m}') sont conserves tels quels : la generation reste indicative.
+Implémentation : mini-analyseur récursif borné (profondeur maximale) couvrant
+les constructions utilisées dans les fichiers GAN : littéraux, optionnalités
+« ? », groupes « (...) » optionnels ou non, alternances « | », classes de
+caractères et échappements. Les métacaractères plus avancés (« * », « + »,
+« {n,m} ») sont conservés tels quels : la génération reste indicative.
 """
 from __future__ import annotations
 
+#: Profondeur maximale de récursion de l'analyseur (garde-fou contre les
+#: motifs pathologiquement imbriqués ; la version d'origine avait une
+#: récursion non bornée).
 PROFONDEUR_MAX = 60
 
 
 def analyser_pattern(motif: str, profondeur: int = 0) -> list:
-    """Developpe un motif en liste de chaines candidates concretes."""
+    """Développe un motif regex en liste de chaînes candidates concrètes.
+
+    Args:
+        motif: expression régulière candidate d'une entrée GAN.
+        profondeur: niveau de récursion courant (interne).
+
+    Returns:
+        Liste dédupliquée de mots/expressions concrets que le motif est censé
+        couvrir (génération indicative : « * », « + », « {n,m} » sont conservés
+        tels quels).
+    """
     if profondeur > PROFONDEUR_MAX:
         # Garde-fou : evite toute recursion pathologique (limite de la version
         # d'origine, ou la recursion etait non bornee).
@@ -49,7 +62,7 @@ def analyser_pattern(motif: str, profondeur: int = 0) -> list:
 # ---------------------------------------------------------------------------
 def _normaliser_espaces(motif: str) -> str:
     """Remplace les espaces multiples par un espace simple (comportement
-    d'origine), sans toucher a l'interieur des classes de caracteres."""
+    d'origine), sans toucher à l'intérieur des classes de caractères."""
     sortie: list = []
     dans_classe = False
     index = 0
@@ -77,9 +90,10 @@ def _normaliser_espaces(motif: str) -> str:
 
 
 def _decouper_alternances(motif: str) -> list:
-    """Decoupe un motif sur ses alternances de premier niveau '|'.
+    """Découpe un motif sur ses alternances de premier niveau « | ».
 
-    Les pipes situes dans un groupe '(...)' ou une classe '[...]' sont ignores.
+    Les tubes situés dans un groupe « (...) » ou une classe « [...] » sont
+    ignorés (le niveau de parenthèses et l'état de classe sont suivis).
     """
     morceaux: list = []
     buf: list = []
@@ -116,8 +130,13 @@ def _decouper_alternances(motif: str) -> list:
 
 
 def _decouper_elements(motif: str) -> list:
-    """Decoupe une branche en elements ('lit', texte), ('opt', contenu),
-    ('grp', contenu)."""
+    """Découpe une branche d'alternance en éléments typés.
+
+    Returns:
+        Liste de tuples ``(type, contenu)`` avec type ∈ {« lit », « opt », « grp »}
+        respectivement : littéral, optionnalité « ? » du caractère/groupement
+        précédent, groupe non optionnel.
+    """
     elements: list = []
     buf: list = []
     index = 0
@@ -161,7 +180,7 @@ def _decouper_elements(motif: str) -> list:
 
 
 def _fin_classe(motif: str, debut: int) -> int:
-    """Renvoie l'index du ']' fermant la classe openante a 'debut'."""
+    """Renvoie l'index du « ] » fermant la classe ouvrante située à ``debut``."""
     index = debut + 1
     while index < len(motif):
         if motif[index] == "\\":
@@ -174,7 +193,7 @@ def _fin_classe(motif: str, debut: int) -> int:
 
 
 def _fin_groupe(motif: str, debut: int) -> int:
-    """Renvoie l'index de la parenthese fermante correspondant a 'debut'."""
+    """Renvoie l'index de la parenthèse fermante correspondant à ``debut``."""
     prof = 0
     dans_classe = False
     index = debut
@@ -202,7 +221,11 @@ def _fin_groupe(motif: str, debut: int) -> int:
 # Extension
 # ---------------------------------------------------------------------------
 def _etendre(motif: str, profondeur: int) -> list:
-    """Produit le produit cartesien des variantes d'une branche."""
+    """Produit le produit cartésien des variantes d'une branche.
+
+    Les optionnalités « opt » génèrent deux variantes par combinaison (présente
+    ou absente) ; les groupes « grp » développent toutes leurs variantes.
+    """
     if profondeur > PROFONDEUR_MAX:
         return [motif]
     elements = _decouper_elements(motif)
@@ -229,7 +252,12 @@ def _etendre(motif: str, profondeur: int) -> list:
 
 
 def _nettoyer(motif: str) -> str:
-    """Retire les echappements inutiles d'un litteral ('\\.' -> '.')."""
+    """Retire les échappements inutiles d'un littéral (« \\. » -> « . »).
+
+    Les échappements portant sur des caractères alphanumériques ou des classes
+    (« \\w », « \\d », « \\s », « \\b »...) sont conservés tels quels ; une classe
+    de caractères complète est renvoyée intacte.
+    """
     if motif.startswith("["):
         return motif  # classe de caracteres : conservee telle quelle
     resultat: list = []

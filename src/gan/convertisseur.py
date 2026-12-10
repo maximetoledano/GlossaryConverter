@@ -1,25 +1,26 @@
 # -*- coding: utf-8 -*-
-"""Moteur de conversion GAN.
+"""Moteur de conversion GAN (deux stratégies : permissif / abrégé).
 
-L'algorithme est conserve du programme d'origine (GAN_Convert_Texte_Abrev.py) :
+L'algorithme est conservé du programme d'origine
+(``GAN_Convert_Texte_Abrev.py``) ; seule la dépendance aux globales
+(``objArguments``, ``objTraceur``) est supprimée : les paramètres et le
+glossaire sont injectés par le constructeur.
 
-Mode permissif (defaut) :
-    Chaque entree du glossaire est appliquee EN SEQUENCE sur le texte courant
-    (substitution regex -> abreviation), dans l'ordre de declaration du fichier
-    GAN (ordre alphabetique inverse + blocs conflictuels). Le reste du texte
-    est conserve ; les articles / prepositions parametres sont retires ; les
-    espaces multiples sont reduits.
+Mode permissif (défaut, ``mode_abrege=False``) :
+    Chaque entrée du glossaire est appliquée EN SÉQUENCE sur le texte courant
+    (substitution regex -> abréviation), dans l'ordre de déclaration du
+    fichier GAN (ordre alphabétique inversé + blocs conflictuels). Le reste
+    du texte est conservé ; les articles / prépositions paramétrés sont
+    retirés ; les espaces multiples sont réduits.
 
-Mode abrégé (non-permissif, option -a) :
-    Le texte est parcouru mot a mot ; chaque mot est confronte aux expressions
-    du glossaire dans leur ordre de declaration (le premier motif correspondant
-    gagne, ce qui preserve le mecanisme des blocs conflictuels). Les elements
-    non reconnus sont supprimes ; les separateurs autorises (-p) sont preserves
+Mode abrégé (non-permissif, option ``-a``) :
+    Le texte est parcouru mot à mot ; chaque mot est confronté aux
+    expressions du glossaire dans leur ordre de déclaration (le premier motif
+    correspondant gagne, ce qui préserve le mécanisme des blocs
+    conflictuels). Les éléments non reconnus sont supprimés et remontés dans
+    « mots non-traités » ; les séparateurs autorisés (``-p``) sont préservés
     en place pour structurer l'information ; les codes courts sont joints par
-    le séparateur paramétré (-j, defaut '-').
-
-Seules les dependances aux globales (objArguments, objTraceur) sont supprimees :
-les parametres et le glossaire sont injectes par le constructeur.
+    le séparateur paramétré (``-j``, défaut « - »).
 """
 from __future__ import annotations
 
@@ -37,7 +38,15 @@ _JOURNAL = logging.getLogger("gan")
 
 @dataclass
 class LigneConversion:
-    """Resultat de traitement d'une ligne du dictionnaire d'entree."""
+    """Résultat du traitement d'une ligne du dictionnaire d'entrée.
+
+    Attributes:
+        entree: texte d'origine, tel que lu dans le fichier ``-i``.
+        libelle_brut_sortie: libellé complet produit par le moteur.
+        mots_non_traites: mots de l'entrée aucunement reconnus par le
+            glossaire (hors mots grammaticaux) ; ils alimentent l'onglet
+            « Mots non-traités » du classeur Excel, moyen d'itérer sur le GAN.
+    """
 
     entree: str
     libelle_brut_sortie: str
@@ -45,19 +54,23 @@ class LigneConversion:
 
     @property
     def longueur_entree(self) -> int:
+        """Nombre de caractères du texte d'origine."""
         return len(self.entree)
 
     @property
     def longueur_sortie(self) -> int:
+        """Nombre de caractères du libellé brut de sortie."""
         return len(self.libelle_brut_sortie)
 
     def libelle_tronque(self, seuil: int) -> str:
-        """Libelle de synthese, tronque au seuil (<= 0 : pas de troncature)."""
+        """Libellé de synthèse tronqué au seuil (``seuil <= 0`` : pas de
+        troncature). Sert de clé d'identité pour la détection des doublons."""
         if seuil is None or seuil <= 0:
             return self.libelle_brut_sortie
         return self.libelle_brut_sortie[:seuil]
 
     def vers_dictionnaire(self, seuil: int) -> dict:
+        """Sérialisation JSON-compatible (API REST, diagnostics)."""
         return {
             "entree": self.entree,
             "longueur_entree": self.longueur_entree,
@@ -70,7 +83,15 @@ class LigneConversion:
 
 @dataclass
 class ResultatConversion:
-    """Resultat complet d'un traitement (toutes lignes, tous modes)."""
+    """Résultat complet d'un traitement (toutes lignes, tous modes).
+
+    Attributes:
+        lignes: liste ordonnée de :class:`LigneConversion`, dans l'ordre des
+            lignes d'entrée.
+        mode: mode de conversion actif (``'permissif'`` ou ``'abrege'``).
+        seuil_doublons: seuil de troncature des clés de doublons (option -s).
+        separateur_abrev: séparateur de jointure des codes courts (option -j).
+    """
 
     lignes: list
     mode: str
@@ -79,13 +100,25 @@ class ResultatConversion:
 
     @property
     def nombre_lignes(self) -> int:
+        """Nombre de lignes traitées."""
         return len(self.lignes)
 
 
 class Convertisseur:
-    """Applique un glossaire GAN a des lignes de texte en langage naturel."""
+    """Applique un glossaire GAN à des lignes de texte en langage naturel.
+
+    Le choix de la stratégie est piloté par ``params.mode_abrege`` ; les deux
+    stratégies partagent le prétraitement :meth:`Nettoyeur.preparer`.
+    """
 
     def __init__(self, glossaire: Glossaire, params: GanParameters, nettoyeur: Nettoyeur):
+        """Injection de dépendances (aucune globale).
+
+        Args:
+            glossaire: glossaire chargé et validé.
+            params: paramètres d'exécution (mode, seuils, séparateurs).
+            nettoyeur: règles de normalisation appliquées avant/après.
+        """
         self.glossaire = glossaire
         self.params = params
         self.nettoyeur = nettoyeur
@@ -95,7 +128,12 @@ class Convertisseur:
     # ------------------------------------------------------------------
     @classmethod
     def depuis_fichiers(cls, params: GanParameters) -> "Convertisseur":
-        """Construit le moteur a partir des parametres (glossaire + exceptions)."""
+        """Construit le moteur à partir des paramètres (glossaire + exceptions).
+
+        Charge et valide le fichier GAN (journalise les avertissements de
+        motifs dupliqués), puis applique ``config/exceptions.txt`` au
+        nettoyeur (fusion avec les listes par défaut du code).
+        """
         from .exceptions import charger_exceptions, appliquer_aux_parametres
 
         glossaire = Glossaire.charger(params.chemin_gan)
@@ -111,6 +149,7 @@ class Convertisseur:
     # API publique
     # ------------------------------------------------------------------
     def convertir(self, lignes: Iterable[str]) -> ResultatConversion:
+        """Convertit un ensemble de lignes (appel unique, ordre préservé)."""
         resultats = [self.convertir_ligne(ligne) for ligne in lignes]
         return ResultatConversion(
             lignes=resultats,
@@ -120,6 +159,14 @@ class Convertisseur:
         )
 
     def convertir_ligne(self, texte: str) -> LigneConversion:
+        """Convertit une ligne selon le mode actif (stratégie choisie automatiquement).
+
+        Args:
+            texte: ligne en langage naturel.
+
+        Returns:
+            :class:`LigneConversion` (libellé de sortie, mots non traités).
+        """
         if self.params.mode_abrege:
             return self._convertir_mode_abrege(texte)
         return self._convertir_mode_permissif(texte)
@@ -128,6 +175,14 @@ class Convertisseur:
     # Mode permissif : substitutions en séquence (algorithme d'origine)
     # ------------------------------------------------------------------
     def _convertir_mode_permissif(self, texte: str) -> LigneConversion:
+        """Stratégie « permissif » : substitutions séquentielles (algorithme
+        d'origine).
+
+        Étapes : préparation (accents, caractères spéciaux), puis application
+        EN SÉQUENCE de toutes les entrées du glossaire dans l'ordre de
+        déclaration (l'ordre est l'ordre d'arbitrage des conflits), puis
+        suppression des mots grammaticaux et finalisation (espaces).
+        """
         travail = self.nettoyeur.preparer(texte)
         for entree in self.glossaire:
             travail = entree.regex.sub(entree.abreviation, travail)
@@ -180,11 +235,23 @@ class Convertisseur:
     # ------------------------------------------------------------------
     # Mode abrégé (non-permissif) : parcours unique, élimination du non-reconnu
     # ------------------------------------------------------------------
-    # Marqueurs internes de balisage des expressions composites deja resolvablees.
+    # Marqueurs internes de balisage des expressions composites déjà résolues
+    # (caractères de contrôle \x01 / \x02, absents de tout texte métier).
     MARQUEUR_DEBUT = "\x01"
     MARQUEUR_FIN = "\x02"
 
     def _convertir_mode_abrege(self, texte: str) -> LigneConversion:
+        """Stratégie « abrégé » (non-permissive) : parcours unique, élimination
+        du non-reconnu.
+
+        Étapes : préparation, résolution préalable des expressions composites
+        (motifs à espaces, balisées par des marqueurs internes), puis parcours
+        caractère par caractère : les espaces marquent une jointure « -j » en
+        attente, les séparateurs autorisés « -p » sont émis tels quels, chaque
+        mot constitutif est décomposé en codes courts (premier motif du
+        glossaire gagnant) ; les portions non reconnues sont éliminées et
+        remontées dans « mots non-traités ».
+        """
         params = self.params
         separateurs_autorises = set(params.separateurs_autorises)
         travail = self.nettoyeur.preparer(texte)
@@ -267,9 +334,12 @@ class Convertisseur:
     def _resoudre_expressions_composites(self, texte: str) -> str:
         """Applique en premier, sur le texte complet, les expressions du
         glossaire contenant des espaces (expressions composites, ex.
-        'Taxe sur la valeur ajoutee'). Chaque correspondance est balisee par
-        des marqueurs internes, puis resolue comme un code court par le
-        parcours principal. L'ordre de declaration du glossaire est preserve."""
+        « Taxe sur la valeur ajoutée »).
+
+        Chaque correspondance est balisée par des marqueurs internes
+        (\x01…\x02), puis résolue comme un code court par le parcours
+        principal. L'ordre de déclaration du glossaire est préservé.
+        """
         debut, fin = self.MARQUEUR_DEBUT, self.MARQUEUR_FIN
         for entree in self.glossaire:
             if not re.search(r"\\s", entree.motif):
@@ -279,8 +349,19 @@ class Convertisseur:
         return texte
 
     def _extraire_codes(self, mot: str, non_traites: list) -> list:
-        """Extrait successivement les codes court d'un mot, dans l'ordre du
-        glossaire ; les portions non reconnues sont remontees (et supprimees)."""
+        """Extrait successivement les codes courts d'un mot, dans l'ordre du
+        glossaire ; les portions non reconnues sont remontées (et supprimées
+        du libellé).
+
+        Args:
+            mot: mot à décomposer (déjà préparé par le nettoyeur).
+            non_traites: liste de collecte (mutée en place) des fragments non
+                reconnus.
+
+        Returns:
+            Liste des abréviations/codes courts extraits, dans l'ordre ; vide si
+                le mot est grammatical ou entièrement non reconnu.
+        """
         if self.nettoyeur.est_mot_vide(mot):
             return []
         codes: list = []
@@ -310,6 +391,10 @@ class Convertisseur:
         return [c for c in codes if c]
 
     def _joindre_morceaux(self, morceaux: list) -> str:
+        """Concatène les fragments émis puis nettoie les séparateurs en double
+        ou en tête/queue (séparateur de jointure « -j » puis séparateurs
+        structurels « -p »).
+        """
         concatenate = "".join(valeur for _, valeur in morceaux)
         # Nettoyage : separateurs d'abréviation en double, en tête ou en queue.
         separateur = re.escape(self.params.separateur_abrev)

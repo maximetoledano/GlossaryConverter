@@ -9,11 +9,13 @@ def _ligne(entree: str, sortie: str) -> LigneConversion:
 
 
 def test_aucun_doublon():
+    """Aucun libellé partagé : la détection retourne une liste vide (seuil 0)."""
     lignes = [_ligne("a", "ACTV"), _ligne("b", "MNG")]
     assert detecter_doublons(lignes, seuil=0) == []
 
 
 def test_doublons_identiques():
+    """Deux libellés identiques sont groupés ; la troisième ligne reste seule."""
     lignes = [_ligne("Activites", "ACTV-MNG"), _ligne("Activitees", "ACTV-MNG"), _ligne("x", "USG")]
     resultat = detecter_doublons(lignes, seuil=0)
     assert len(resultat) == 1
@@ -23,6 +25,7 @@ def test_doublons_identiques():
 
 
 def test_seuil_tronque_regroupe_les_prefisses_communs():
+    """Le seuil (-s) tronque la clé : des préfixes communs au-delà du seuil sont jugés identiques."""
     long_a = "A" * 40 + "1"
     long_b = "A" * 40 + "2"
     lignes = [_ligne("a", long_a), _ligne("b", long_b)]
@@ -34,6 +37,7 @@ def test_seuil_tronque_regroupe_les_prefisses_communs():
 
 
 def test_tri_par_nombre_de_doubletons():
+    """Les groupes sont triés du plus fréquent au moins fréquent."""
     lignes = (
         [_ligne(f"x{i}", "AAA") for i in range(3)]
         + [_ligne(f"y{i}", "BBB") for i in range(2)]
@@ -44,6 +48,7 @@ def test_tri_par_nombre_de_doubletons():
 
 
 def test_serialisation():
+    """Doublon.vers_dictionnaire expose les 3 clés contractuelles."""
     resultat = detecter_doublons([_ligne("a", "X"), _ligne("b", "X")], seuil=0)
     data = resultat[0].vers_dictionnaire()
     assert data == {"libelle_court_genere": "X", "lignes_entree": ["a", "b"], "nombre": 2}

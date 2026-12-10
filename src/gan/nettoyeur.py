@@ -1,9 +1,16 @@
 # -*- coding: utf-8 -*-
-"""Nettoyage et normalisation des textes avant / apres conversion GAN.
+"""Nettoyage et normalisation des textes avant / après conversion GAN.
 
-Reprend les prerogatives documentees (PDF p.10) : articles et prepositions,
-caracteres speciaux, caracteres accentues. Le paramétrage est externalisé
-dans config/exceptions.txt (voir le module exceptions).
+Reprend les prérogatives documentées (PDF p.10) : articles et prépositions,
+caractères spéciaux, caractères accentués. Le paramétrage est externalisé
+dans ``config/exceptions.txt`` (voir le module :mod:`gan.exceptions`).
+
+Deux points d'entrée utilisés par le moteur (:mod:`gan.convertisseur`) :
+
+- :meth:`Nettoyeur.preparer` : normalisation AVANT application du glossaire
+  (accents, puis suppression des caractères spéciaux non protégés) ;
+- :meth:`Nettoyeur.finaliser` : normalisation APRÈS application du glossaire
+  (réduction des espaces multiples, trim).
 """
 from __future__ import annotations
 
@@ -14,9 +21,18 @@ from .parameters import NettoyeurParameters
 
 
 class Nettoyeur:
-    """Applique les regles de normalisation parametrees."""
+    """Applique les règles de normalisation paramétrées.
+
+    Les listes de mots grammaticaux et de caractères sont précompilées à la
+    construction (ensemble de mots en minuscules, table de translation des
+    accents) pour un coût nul par ligne traitée.
+    """
 
     def __init__(self, params: NettoyeurParameters):
+        """Args:
+            params: paramètres de nettoyage (dataclass
+                :class:`~gan.parameters.NettoyeurParameters`).
+        """
         self.params = params
         self._set_articles = {m.lower() for m in params.articles_prepositions}
         self._table_accents = str.maketrans(
@@ -26,6 +42,10 @@ class Nettoyeur:
     # ------------------------------------------------------------------
     @staticmethod
     def _sans_accent(caractere: str) -> str:
+        """Décompose un caractère (NFD) et retire ses composantes diacritiques.
+
+        Exemple : « é » → « e », « ç » → « c ».
+        """
         decompose = unicodedata.normalize("NFD", caractere)
         return "".join(
             composant for composant in decompose if not unicodedata.combining(composant)
@@ -43,6 +63,13 @@ class Nettoyeur:
         )
 
     def supprimer_caracteres_speciaux(self, texte: str) -> str:
+        """Supprime de ``texte`` les caractères spéciaux paramétrés.
+
+        Les caractères listés dans ``separateurs_autorises`` (option CLI -p)
+        sont protégés : ils ne sont jamais supprimés, même lorsque la
+        suppression globale est activée (ce sont les séparateurs structurels
+        qui matérialisent la composition de l'information en mode abrégé).
+        """
         if not self.params.supprimer_caracteres_speciaux:
             return texte
         proteges = set(self.params.separateurs_autorises)
@@ -53,15 +80,24 @@ class Nettoyeur:
         return texte
 
     def preparer(self, texte: str) -> str:
-        """Normalisation appliquee AVANT l'application du glossaire."""
+        """Normalisation appliquée AVANT l'application du glossaire.
+
+        Ordre : normalisation des accents (si ``normaliser_accents``), puis
+        suppression des caractères spéciaux (si ``supprimer_caracteres_
+        speciaux``, hors séparateurs autorisés).
+        """
         if self.params.normaliser_accents:
             texte = self.normaliser_accents(texte)
         texte = self.supprimer_caracteres_speciaux(texte)
         return texte
 
     def finaliser(self, texte: str) -> str:
-        """Normalisation appliquee APRES l'application du glossaire (mode
-        permissif) : reduction des espaces multiples et trim."""
+        """Normalisation appliquée APRÈS l'application du glossaire : réduction
+        des espaces multiples et suppression des espaces de tête/queue.
+
+        Utilisée en mode permissif (le mode abrégé assemble des codes sans
+        espaces intermédiaires).
+        """
         return re.sub(r"\s+", " ", texte).strip()
 
     # ------------------------------------------------------------------

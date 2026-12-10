@@ -1,8 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Fixures pytest partagees : mini-glossaires GAN et parametres de test.
+"""Fixtures pytest partagées : mini-glossaires GAN et paramètres de test.
 
-Les mini-glossaires respectent la structuration documentee (ordre alphabetique
-inverse, expressions composites d'abord, blocs conflictuels).
+Ce module fournit à toute la suite les mêmes briques de test :
+
+- deux mini-glossaires écrits dans ``tmp_path`` (un permissif, un non-
+  permissif), respectant la structuration documentée (ordre alphabétique
+  inversé, expressions composites d'abord, blocs conflictuels) ;
+- un fichier ``exceptions.txt`` vide (les valeurs par défaut du code
+  s'appliquent alors) ;
+- deux jeux de paramètres validés : ``params_permissif`` (seuil 32) et
+  ``params_abrege`` (seuil 0, séparateurs structurels "/.").
+
+La résolution des imports s'effectue via ``sys.path`` (racine du projet /
+``src``), de sorte que la suite fonctionne sans installation préalable.
 """
 from __future__ import annotations
 
@@ -56,6 +66,7 @@ EXCEPTIONS_MINI = ""
 
 @pytest.fixture
 def chemin_gan_permissif(tmp_path) -> Path:
+    """Fixture : écrit un mini-glossaire permissif (pgan) dans tmp_path et renvoie son chemin."""
     chemin = tmp_path / "mini.pgan"
     chemin.write_text(GAN_PERMISSIF_MINI, encoding="utf-8")
     return chemin
@@ -63,6 +74,7 @@ def chemin_gan_permissif(tmp_path) -> Path:
 
 @pytest.fixture
 def chemin_gan_abrege(tmp_path) -> Path:
+    """Fixture : écrit un mini-glossaire non-permissif (npgan) dans tmp_path et renvoie son chemin."""
     chemin = tmp_path / "mini.npgan"
     chemin.write_text(GAN_ABREGE_MINI, encoding="utf-8")
     return chemin
@@ -70,6 +82,7 @@ def chemin_gan_abrege(tmp_path) -> Path:
 
 @pytest.fixture
 def chemin_exceptions(tmp_path) -> Path:
+    """Fixture : écrit un fichier exceptions.txt vide (valeurs par défaut du code) et renvoie son chemin."""
     chemin = tmp_path / "exceptions.txt"
     chemin.write_text(EXCEPTIONS_MINI, encoding="utf-8")
     return chemin
@@ -77,6 +90,7 @@ def chemin_exceptions(tmp_path) -> Path:
 
 @pytest.fixture
 def params_permissif(chemin_gan_permissif, chemin_exceptions) -> GanParameters:
+    """Fixture : paramètres en mode permissif (mini-glossaire, seuil 32, séparateur de jointure '-')."""
     params = GanParameters(
         fichier_gan=str(chemin_gan_permissif),
         fichier_exceptions=str(chemin_exceptions),
@@ -94,6 +108,7 @@ def params_permissif(chemin_gan_permissif, chemin_exceptions) -> GanParameters:
 
 @pytest.fixture
 def params_abrege(chemin_gan_abrege, chemin_exceptions) -> GanParameters:
+    """Fixture : paramètres en mode abrégé (mini-npgan, seuil 0 = comparaison intégrale, séparateurs structurels '/.')."""
     params = GanParameters(
         fichier_gan=str(chemin_gan_abrege),
         fichier_exceptions=str(chemin_exceptions),

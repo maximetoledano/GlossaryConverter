@@ -1,22 +1,27 @@
 # -*- coding: utf-8 -*-
 """Interface en ligne de commande de la solution GAN (Windows / Linux).
 
-Compatibilite conservee avec l'origine (cf. PDF p.9 et "Exemple lancement GAN") :
+Compatibilité conservée avec l'origine (cf. PDF p.9 et « Exemple lancement
+GAN ») :
 
     GAN_Convert_Texte_Abrev.py -c glossaire.pgan
     GAN_Convert_Texte_Abrev.py -c glossaire.pgan -i donnees.txt -o synthese_conversions_pgan.xlsx
     GAN_Convert_Texte_Abrev.py -a -p "/.-" -s 0 -c glossaire.npgan
     GAN_Convert_Texte_Abrev.py -a -p "/." -s 250 -c glossaire.npgan -i donnees_codes_abreges.txt -o synthese_conversions_npgan.xlsx
 
-Options longues equivalents (bonnes pratiques CLI) :
+Options longues équivalentes (bonnes pratiques CLI) :
 
     --gan, --entree, --sortie, --seuil, --abrege, --separateurs,
-    --join, --debug, --config, --version
+    --join, --debug, --config, --repertoire-base, --log, --version
 
-Nouvelle interface d'execution :
+Nouvelle interface d'exécution :
 
     python -m gan [options]        (paquetage src/gan)
-    gan [options]                  (entree de paquet, voir pyproject.toml)
+    gan [options]                  (entrée de paquet, voir pyproject.toml)
+
+Codes de retour POSIX : 0 (succès), 2 (erreur de configuration ou de
+fichier ; également utilisé par argparse pour une option invalide),
+3 (erreur inattendue).
 """
 from __future__ import annotations
 
@@ -30,13 +35,19 @@ from .exceptions import ErreurExceptions
 from .glossaire import ErreurGlossaire
 from .parameters import GanParameters
 
+#: Version de la solution (symétrique de ``gan.__version__`` et de l'API REST).
 VERSION = "2.0.0"
 
-# Repertoire du projet : src/gan/cli.py -> racine
+#: Répertoire du projet : src/gan/cli.py -> racine ; sert de valeur par défaut
+#: à ``--repertoire-base`` (racine de résolution des chemins relatifs).
 REPERTOIRE_PROJET_DEFAUT = str(Path(__file__).resolve().parents[2])
 
 
 def construire_analyseur() -> argparse.ArgumentParser:
+    """Construit l'analyseur d'arguments CLI (options courtes d'origine +
+    longues). Toutes les options courts ont une valeur ``None`` par défaut,
+    afin de distinguer « non fourni » (la couche inférieure s'applique) de
+    « fourni explicitement » (couche la plus forte)."""
     analyseur = argparse.ArgumentParser(
         prog="GAN_Convert_Texte_Abrev",
         description=(
@@ -106,7 +117,12 @@ def construire_analyseur() -> argparse.ArgumentParser:
 
 
 def construire_parametres(arguments: argparse.Namespace) -> GanParameters:
-    """Traduit les arguments CLI en GanParameters (couche la plus forte)."""
+    """Traduit les arguments CLI en :class:`GanParameters` (couche la plus forte).
+
+    Applique la stratification complète (défauts < JSON < CLI), puis ajuste
+    les défauts dépendants du mode : nom du glossaire (``-c`` absent) et nom
+    du fichier de sortie (``-o`` absent), avant validation finale.
+    """
     ecrasements: dict = {}
     if arguments.fichier_gan is not None:
         ecrasements["fichier_gan"] = normaliser_chemin_gan(arguments.fichier_gan, arguments.repertoire_base)
@@ -144,8 +160,13 @@ def construire_parametres(arguments: argparse.Namespace) -> GanParameters:
 
 
 def normaliser_chemin_gan(valeur: str, repertoire_base: str) -> str:
-    """Accepte aussi bien 'config/glossaire.pgan', 'glossaire.pgan' que 'glossaire.npgan' :
-    un nom nu est resolu vers config/ (confort d'usage conserve de l'origine)."""
+    """Accepte aussi bien « config/glossaire.pgan », « glossaire.pgan » que
+    « glossaire.npgan » : un nom nu est résolu vers ``config/`` s'il y
+    existe (confort d'usage conservé de l'origine).
+
+    Returns:
+        Le chemin normalisé (relatif à ``config/``) ou la valeur d'origine.
+    """
     candidat = Path(valeur)
     if candidat.exists() or candidat.is_absolute() or candidat.parent != Path("."):
         return valeur
@@ -156,7 +177,15 @@ def normaliser_chemin_gan(valeur: str, repertoire_base: str) -> str:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """Point d'entree CLI. Retourne un code de sortie POSIX."""
+    """Point d'entrée CLI : conversion du fichier d'entrée vers le classeur Excel.
+
+    Args:
+        argv: arguments de ligne de commande (``None`` : ``sys.argv[1:]``).
+
+    Returns:
+        Code de sortie POSIX : 0 (succès), 2 (erreur de configuration ou de
+        fichier), 3 (erreur inattendue).
+    """
     analyseur = construire_analyseur()
     arguments = analyseur.parse_args(argv)
     try:

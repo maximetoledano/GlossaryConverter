@@ -16,10 +16,12 @@ from gan.excel_export import (  # noqa: E402
 
 @pytest.fixture
 def service(params_permissif):
+    """Fixture : façade GanService sur les paramètres permissifs (conftest)."""
     return GanService(params_permissif)
 
 
 def test_generation_fichier(service, tmp_path):
+    """Le classeur est créé sur disque et non vide."""
     resultat = service.convertir_textes(["Activites", "Taxe sur la valeur ajoutee"])
     chemin = tmp_path / "synthese.xlsx"
     ExporteurExcel(glossaire=service.glossaire).generer(resultat, chemin)
@@ -28,6 +30,7 @@ def test_generation_fichier(service, tmp_path):
 
 
 def test_trois_onglets_et_entetes(service, tmp_path):
+    """Le classeur contient les 3 onglets attendus, avec en-têtes contractuels."""
     resultat = service.convertir_textes(["Activites"])
     chemin = tmp_path / "synthese.xlsx"
     ExporteurExcel(glossaire=service.glossaire).generer(resultat, chemin)
@@ -42,6 +45,7 @@ def test_trois_onglets_et_entetes(service, tmp_path):
 
 
 def test_contenu_onglet_synthese(service, tmp_path):
+    """L'onglet Synthese expose : texte d'origine, longueurs, libellé tronqué au seuil, mots non-traités."""
     resultat = service.convertir_textes(["Activites XYZ"])
     chemin = tmp_path / "synthese.xlsx"
     ExporteurExcel(glossaire=service.glossaire).generer(resultat, chemin)
@@ -54,6 +58,7 @@ def test_contenu_onglet_synthese(service, tmp_path):
 
 
 def test_onglet_doublons_rempli(service, tmp_path):
+    """L'onglet Doublons regroupe les libellés identiques avec leur nombre."""
     resultat = service.convertir_textes(["Activites", "activites", "Menages"])
     chemin = tmp_path / "synthese.xlsx"
     ExporteurExcel(glossaire=service.glossaire).generer(resultat, chemin)
@@ -65,6 +70,7 @@ def test_onglet_doublons_rempli(service, tmp_path):
 
 
 def test_onglet_mots_candidats_trie_et_convergent(service, tmp_path):
+    """L'onglet Mots candidats est trié et converge par code court."""
     resultat = service.convertir_textes(["Activites"])
     chemin = tmp_path / "synthese.xlsx"
     ExporteurExcel(glossaire=service.glossaire).generer(resultat, chemin)
@@ -78,6 +84,7 @@ def test_onglet_mots_candidats_trie_et_convergent(service, tmp_path):
 
 
 def test_repertoire_cree_automatiquement(service, tmp_path):
+    """Le répertoire de sortie est créé automatiquement."""
     resultat = service.convertir_textes(["Activites"])
     chemin = tmp_path / "sous" / "repertoire" / "synthese.xlsx"
     ExporteurExcel(glossaire=service.glossaire).generer(resultat, chemin)
@@ -85,6 +92,7 @@ def test_repertoire_cree_automatiquement(service, tmp_path):
 
 
 def test_convertir_fichier_genere_excel(params_permissif, tmp_path):
+    """Le pipeline complet (entrée fichier -> Excel) produit le classeur attendu."""
     params_permissif.fichier_entree = "entree.txt"
     params_permissif.fichier_sortie = "synthese.xlsx"
     entree = params_permissif.base() / "entree.txt"
