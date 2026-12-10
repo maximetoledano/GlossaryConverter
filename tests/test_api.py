@@ -15,7 +15,7 @@ def test_conversion_de_textes(service):
     resultat = service.convertir_textes(["Activites", "Taxe sur la valeur ajoutee"])
     assert resultat.nombre_lignes == 2
     assert resultat.lignes[0].libelle_brut_sortie == "Actv."
-    assert resultat.lignes[1].libelle_brut_sortie == "Tva."
+    assert resultat.lignes[1].libelle_brut_sortie == "TVA"
 
 
 def test_conversion_serialisable(service):

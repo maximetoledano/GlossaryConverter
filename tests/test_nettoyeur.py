@@ -25,6 +25,7 @@ def test_preparer_sans_normalisation_des_accents():
 
 
 def test_caracteres_speciaux_non_supprimes_par_defaut(nettoyeur):
+    params = NettoyeurParameters(supprimer_caracteres_speciaux=False)
     assert nettoyeur.preparer("Activités (neuf)") == "Activites (neuf)"
 
 

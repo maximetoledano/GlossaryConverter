@@ -48,7 +48,7 @@ class NettoyeurParameters:
     Si positionne a False, les expressions regulieres du fichier GAN doivent
     integrer elles-memes les formes accentuees."""
 
-    supprimer_caracteres_speciaux: bool = False
+    supprimer_caracteres_speciaux: bool = True
     """Supprime de l'entree les caracteres speciaux listes dans exceptions.txt.
     Desactive par defaut en mode permissif (les abréviations contiennent des
     caracteres comme '.' ou '-'). En mode abrégé, les caractères non reconnus

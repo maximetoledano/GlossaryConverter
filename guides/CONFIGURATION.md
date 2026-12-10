@@ -97,7 +97,7 @@ une, un, vers, toutes, tout, tous, tant, sur, sous, ...
 | Section | Effet |
 |---|---|
 | `articles_prepositions` | mots **ignorés/supprimés** dans les deux modes (purement grammaticaux) |
-| `caracteres_speciaux` | supprimés de l'entrée **si** `nettoyeur.supprimer_caracteres_speciaux = true` (désactivé par défaut : les abréviations contiennent `.` et `-`) |
+| `caracteres_speciaux` | supprimés de l'entrée **si** `nettoyeur.supprimer_caracteres_speciaux = true` (activé par défaut : les abréviations contiennent `.` et `-`) |
 | `caracteres_accentues` | normalisés (NFD) avant application du glossaire si `normaliser_accents = true` |
 
 Les listes du fichier sont **fusionnées** avec les valeurs par défaut du code
@@ -120,7 +120,7 @@ que pour les formes dépouillées de plus d'un caractère).
   "separateur_abrev": "-",
   "debug": false,
   "fichier_exceptions": "config/exceptions.txt",
-  "nettoyeur": { "normaliser_accents": true, "supprimer_caracteres_speciaux": false }
+  "nettoyeur": { "normaliser_accents": true, "supprimer_caracteres_speciaux": true }
 }
 ```
 

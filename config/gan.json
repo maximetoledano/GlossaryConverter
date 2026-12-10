@@ -10,6 +10,6 @@
   "fichier_exceptions": "config/exceptions.txt",
   "nettoyeur": {
     "normaliser_accents": true,
-    "supprimer_caracteres_speciaux": false
+    "supprimer_caracteres_speciaux": true
   }
 }

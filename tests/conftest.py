@@ -19,34 +19,36 @@ from gan.parameters import GanParameters  # noqa: E402
 
 GAN_PERMISSIF_MINI = """# Mini GAN permissif pour tests
 Usage=Usg.
-Taxes?(Sur(La)?)?ValeurAjoutee=T.V.A.
-Personnes?Physiques?=Pers.Phys.
-Personnes?Morales?=Pers.Mora.
+Taxes?\s(Sur\s(La)?)?\sValeur\sAjoutee=TVA
+Personnes?\sPhysiques?=Pers.Phys.
+Personnes?\sMorales?=Pers.Mora.
 Societes?=Ste.
 Services?=Srv.
 Personne(l(le)?)?s?=Pers.
 Menages?=Mng.
-Eaux?=Eau
-ChiffreD?Affaire=C.A.
-Bureaux?=Bur.
+Chiffres?\sD?\sAffaires?=CA
 Bureautique=Bur.
+Bureaux?=Bur.
 Activites?=Actv.
+
+Eaux?=Eau
 """
 
 GAN_ABREGE_MINI = """# Mini GAN non-permissif pour tests
 Usage=USG
-Taxes?(Sur(La)?)?ValeurAjoutee=TVA
-Personnes?Physiques?=PP
-Personnes?Morales?=PM
+Taxes?\s(Sur\s(La)?)?\sValeur\sAjoutee=TVA
+Personnes?\sPhysiques?=PP
+Personnes?\sMorales?=PM
 Societes?=STE
 Services?=SRV
 Personne(l(le)?)?s?=PRS
 Menages?=MNG
-Eaux?=EAU
-Chiffred?Affaire=CA
-Bureaux?=BUR
+Chiffres?\sD?\sAffaires?=CA
 Bureautique=BUR
+Bureaux?=BUR
 Activites?=ACTV
+
+Eaux?=EAU
 """
 
 EXCEPTIONS_MINI = ""

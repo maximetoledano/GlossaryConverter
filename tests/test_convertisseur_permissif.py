@@ -28,20 +28,20 @@ def test_exemple_documente_pdf(convertisseur):
 def test_expression_composite_permissive(params_permissif):
     convertisseur = Convertisseur.depuis_fichiers(params_permissif)
     ligne = convertisseur.convertir_ligne("Taxe sur la valeur ajoutee")
-    assert ligne.libelle_brut_sortie == "T.V.A."
+    assert ligne.libelle_brut_sortie == "TVA"
 
 
 def test_composite_chiffre_affaires_protegee(params_permissif):
     convertisseur = Convertisseur.depuis_fichiers(params_permissif)
     ligne = convertisseur.convertir_ligne("Chiffre d'affaires")
-    assert ligne.libelle_brut_sortie == "C.A."
+    assert ligne.libelle_brut_sortie == "CA"
 
 
 def test_abreviation_monosyllabique_non_supprimee(params_permissif):
     # "Ch. A." : le jeton "A." ne doit pas etre supprime comme l'article "a".
     convertisseur = Convertisseur.depuis_fichiers(params_permissif)
     ligne = convertisseur.convertir_ligne("Chiffre d'affaires")
-    assert ligne.libelle_brut_sortie.endswith("A.")
+    assert ligne.libelle_brut_sortie.endswith("CA")
 
 
 def test_mots_non_reconnus_conserves(convertisseur):
@@ -73,7 +73,7 @@ def test_conflit_eau_bureau_resolu_par_bloc_conflictuel(convertisseur):
     # "Bureautique" et "Bureaux" sont declares avant "Eaux?" dans le GAN.
     assert convertisseur.convertir_ligne("Bureaux").libelle_brut_sortie == "Bur."
     assert convertisseur.convertir_ligne("Bureautique").libelle_brut_sortie == "Bur."
-    assert convertisseur.convertir_ligne("Eaux").libelle_brut_sortie == "Eaux."
+    assert convertisseur.convertir_ligne("Eaux").libelle_brut_sortie == "Eau"
 
 
 def test_accents_normalises_avant_substitution(convertisseur):

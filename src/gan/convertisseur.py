@@ -271,7 +271,7 @@ class Convertisseur:
         parcours principal. L'ordre de declaration du glossaire est preserve."""
         debut, fin = self.MARQUEUR_DEBUT, self.MARQUEUR_FIN
         for entree in self.glossaire:
-            if not re.search(r"\s", entree.motif):
+            if not re.search(r"\\s", entree.motif):
                 continue
             remplacement = f"{debut}{entree.abreviation}{fin}"
             texte = entree.regex.sub(remplacement, texte)

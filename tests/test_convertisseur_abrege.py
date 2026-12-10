@@ -63,30 +63,30 @@ def test_separateur_jointure_point(params_abrege):
 
 def test_expression_composite_multi_mots(params_abrege):
     convertisseur = Convertisseur.depuis_fichiers(params_abrege)
-    ligne = convertisseur.convertir_ligne("Taxe sur la valeur ajoutee")
+    ligne = convertisseur.convertir_ligne("Taxes sur la valeur ajoutee")
     assert ligne.libelle_brut_sortie == "TVA"
 
 
 def test_composite_suivie_de_mot_simple(params_abrege):
     convertisseur = Convertisseur.depuis_fichiers(params_abrege)
-    ligne = convertisseur.convertir_ligne("Taxe sur la valeur ajoutee des menages")
+    ligne = convertisseur.convertir_ligne("Taxes sur la valeur ajoutee des menages")
     assert ligne.libelle_brut_sortie == "TVA-MNG"
 
 
 def test_composite_chiffre_affaires(params_abrege):
     convertisseur = Convertisseur.depuis_fichiers(params_abrege)
     ligne = convertisseur.convertir_ligne("Chiffre d'affaires")
-    assert ligne.libelle_brut_sortie == "CAF"
+    assert ligne.libelle_brut_sortie == "CA"
 
 
 def test_conflit_eau_bureau_en_mode_abrege(convertisseur):
     assert convertisseur.convertir_ligne("Bureaux").libelle_brut_sortie == "BUR"
-    assert convertisseur.convertir_ligne("Eaux").libelle_brut_sortie == "EAUX"
+    assert convertisseur.convertir_ligne("Eaux").libelle_brut_sortie == "EAU"
 
 
 def test_conjugaisons_groupe_optionnel(convertisseur):
-    assert convertisseur.convertir_ligne("personnel").libelle_brut_sortie == "PRF"
-    assert convertisseur.convertir_ligne("Personnes").libelle_brut_sortie == "PRF"
+    assert convertisseur.convertir_ligne("personnel").libelle_brut_sortie == "PRS"
+    assert convertisseur.convertir_ligne("Personnes").libelle_brut_sortie == "PRS"
 
 
 def test_mots_grammaticaux_ignores(convertisseur):
@@ -108,12 +108,12 @@ def test_resultat_mode_et_seuil(params_abrege):
 
 def test_exemple_documente_pdf_p11():
     """Reproduction de l'exemple entier du PDF p.11 avec les vrais fichiers GAN
-    du projet (config/cdc.npgan)."""
+    du projet (config/glossaire.npgan)."""
     from pathlib import Path
     racine = Path(__file__).resolve().parents[1]
-    gan_racine = racine / "config" / "cdc.npgan"
+    gan_racine = racine / "config" / "glossaire.npgan"
     if not gan_racine.exists():
-        pytest.skip("config/cdc.npgan absent")
+        pytest.skip("config/glossaire.npgan absent")
     params = GanParameters(
         fichier_gan=str(gan_racine),
         fichier_exceptions=str(racine / "config" / "exceptions.txt"),

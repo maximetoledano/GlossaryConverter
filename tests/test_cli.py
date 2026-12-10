@@ -24,9 +24,9 @@ def test_aide():
 
 def test_options_courtes_d_orige_parsees():
     analyseur = construire_analyseur()
-    args = analyseur.parse_args(["-c", "cdc.pgan", "-i", "d.txt", "-o", "s.xlsx",
+    args = analyseur.parse_args(["-c", "glossaire.pgan", "-i", "d.txt", "-o", "s.xlsx",
                                  "-s", "250", "-a", "-p", "/.", "-j", "-", "-d"])
-    assert args.fichier_gan == "cdc.pgan"
+    assert args.fichier_gan == "glossaire.pgan"
     assert args.fichier_entree == "d.txt"
     assert args.fichier_sortie == "s.xlsx"
     assert args.seuil_doublons == 250
@@ -88,8 +88,8 @@ def test_entree_introuvable_retourne_code_2(tmp_path):
 
 
 def test_mode_abrege_sans_c_utilise_npgan_par_defaut():
-    if not (RACINE / "config" / "cdc.npgan").exists():
-        pytest.skip("config/cdc.npgan absent")
+    if not (RACINE / "config" / "glossaire.npgan").exists():
+        pytest.skip("config/glossaire.npgan absent")
     sortie = RACINE / "work" / "test_cli_default_npgan.xlsx"
     code = main(["-a", "-i", "work/donnees.txt", "-o", str(sortie), "--config", ""])
     assert code == 0
