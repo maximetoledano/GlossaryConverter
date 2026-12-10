@@ -45,7 +45,10 @@ class Nettoyeur:
     def supprimer_caracteres_speciaux(self, texte: str) -> str:
         if not self.params.supprimer_caracteres_speciaux:
             return texte
-        for caractere in self.params.caracteres_speciaux:
+        proteges = set(self.params.separateurs_autorises)
+        a_supprimer = [c for c in self.params.caracteres_speciaux
+                        if c not in proteges]
+        for caractere in a_supprimer:
             texte = texte.replace(caractere, "")
         return texte
 

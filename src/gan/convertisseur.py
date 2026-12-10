@@ -103,6 +103,7 @@ class Convertisseur:
             _JOURNAL.warning("Glossaire : %s", alerte)
         if params.chemin_exceptions is not None and params.chemin_exceptions.exists():
             contenu = charger_exceptions(params.chemin_exceptions)
+            params.nettoyeur.separateurs_autorises = params.separateurs_autorises
             appliquer_aux_parametres(params.nettoyeur, contenu)
         return cls(glossaire, params, Nettoyeur(params.nettoyeur))
 

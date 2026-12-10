@@ -67,6 +67,10 @@ class NettoyeurParameters:
         default_factory=lambda: list(CARACTERES_ACCENTUES_DEFAUT)
     )
 
+    separateurs_autorises: str = ""
+    """Separateurs structurels (-p) que le nettoyage NE doit pas rasteriser.
+    Reporte par le Convertisseur depuis GanParameters.separateurs_autorises."""
+
     def __post_init__(self) -> None:
         self.articles_prepositions = [str(m).strip().lower() for m in self.articles_prepositions if str(m).strip()]
         self.caracteres_speciaux = [str(c) for c in self.caracteres_speciaux]
