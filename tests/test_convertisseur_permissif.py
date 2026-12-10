@@ -1,8 +1,13 @@
-# -*- coding: utf-8 -*-
-"""Tests du mode permissif : raccourcissement sans toucher au reste du texte."""
+"""Tests du mode permissif : raccourcissement sans toucher au reste du texte.
+
+Couvre : substitutions séquentielles dans l'ordre du GAN, expressions
+composites, protection des abréviations monosyllabiques, conservation des
+mots non reconnus, mots non-traités signalés, réduction des espaces,
+conjugaisons via groupes optionnels, conflit Eaux/Bureaux, normalisation
+des accents, troncature au seuil (-s) et conversion par liste.
+"""
 import pytest
 
-from gan.api import GanService
 from gan.convertisseur import Convertisseur
 
 
@@ -106,4 +111,4 @@ def test_conversion_de_liste(convertisseur):
     resultat = convertisseur.convertir(["Activites", "Menages"])
     assert resultat.nombre_lignes == 2
     assert resultat.mode == "permissif"
-    assert all(l.libelle_brut_sortie for l in resultat.lignes)
+    assert all(ligne.libelle_brut_sortie for ligne in resultat.lignes)

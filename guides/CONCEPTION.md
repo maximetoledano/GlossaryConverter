@@ -10,10 +10,52 @@ Architecture, patterns et choix techniques de la version optimisée.
 |---|---|
 | Algorithme à préserver | Substitutions séquentielles dans l'ordre du GAN (permissif) ; parcours mot à mot, premier motif gagnant (abrégé) |
 | Script monolithique, globales | Paquet `src/gan` modulaire, injection de dépendances |
-| Pas de tests | Suite pytest (118 tests) |
+| Pas de tests | Suite pytest (**121 tests**, inventaire complet dans `guides/TESTS.md`) |
 | Paramétrage codé en dur / implicite | Stratégie 4 couches : défauts < JSON < CLI < API |
 | Pas d'API | Façade `GanService` + API REST FastAPI optionnelle |
 | Encodages fragiles | UTF-8 (-sig) systématique, `pathlib` |
+| Pas de variable d'environnement | Aucun `os.environ`/`getenv` n'est lu : la configuration est entièrement stratiée (voir `guides/CONFIGURATION.md`) |
+| Lint non maîtrisé | `python -m ruff check src tests` : **0 erreur** (règles E/F/W/I/UP/B, `pyproject.toml`) |
+
+## 1.bis Schéma d'architecture des modules
+
+```mermaid
+flowchart TB
+    subgraph CoucheAppels["Couche d'appel"]
+        CLI["cli.py<br/>argparse : -c -i -o -s -a -p -j -d<br/>+ options longues"]
+        REST["webapi.py<br/>FastAPI (optionnel)<br/>/sante /config /convertir /mots-candidats"]
+        PUB["__init__.py<br/>API publique du paquet"]
+    end
+    subgraph CoucheFacade["Façade"]
+        SVC["api.py<br/>GanService + ErreurConfiguration<br/>+ convertir_textes()"]
+    end
+    subgraph CoucheConfig["Configuration"]
+        PAR["parameters.py<br/>GanParameters / NettoyeurParameters<br/>stratification 4 couches + valider()"]
+        EXC["exceptions.py<br/>parser exceptions.txt"]
+        LOG["logging_setup.py<br/>logging console + fichier UTF-8"]
+    end
+    subgraph CoucheMoteur["Moteur de conversion"]
+        CVT["convertisseur.py<br/>Convertisseur, LigneConversion,<br/>ResultatConversion"]
+        GLO["glossaire.py<br/>Glossaire, EntreeGlossaire,<br/>ErreurGlossaire"]
+        NET["nettoyeur.py<br/>Nettoyeur (NFD, caractères,<br/>mots grammaticaux)"]
+        MCS["mots_candidats.py<br/>analyser_pattern (« reverse »)"]
+        DOU["doublons.py<br/>detecter_doublons (clé = libellé tronqué)"]
+        XLS["excel_export.py<br/>ExporteurExcel (3 onglets)"]
+    end
+    CLI --> SVC
+    REST --> SVC
+    PUB --> SVC
+    SVC --> PAR
+    SVC --> LOG
+    SVC --> CVT
+    CVT --> GLO
+    CVT --> NET
+    CVT --> DOU
+    GLO --> MCS
+    PAR --> EXC
+    XLS --> DOU
+    XLS --> GLO
+```
 
 ## 2. Arborescence et responsabilités
 
@@ -55,6 +97,26 @@ src/gan/
   `ErreurConfiguration` — messages localisés (n° de ligne, chemin).
 
 ## 4. Algorithme de conversion (préservé de l'origine)
+
+### 4.0 Arbre de décision selon les options d'appel
+
+```mermaid
+flowchart TD
+    DEBUT["Ligne en langage naturel<br/>(work/donnees.txt, API, REST)"] --> PREP["Nettoyeur.preparer()<br/>accents NFD + caractères spéciaux (-p protégés)"]
+    PREP --> MODE{"mode_abrege ?<br/>(CLI -a / API / REST)"}
+    MODE -- "non : permissif" --> SEQ["Substitution séquentielle de TOUTES les entrées du GAN<br/>dans l'ordre de déclaration"]
+    SEQ --> GRAM["_supprimer_mots_grammaticaux<br/>([articles_prepositions])"]
+    GRAM --> FIN1["Nettoyeur.finaliser()<br/>(espaces, trim)"]
+    FIN1 --> NT1["_detecter_mots_non_traites<br/>(colonne « Mots non-traités »)"]
+    MODE -- "oui : abrégé (-a)" --> COMP["_resoudre_expressions_composites<br/>(motifs à espaces, balisés \x01…\x02)"]
+    COMP --> PARC["Parcours caractère par caractère :<br/>espace -> jointure -j en attente ;<br/>séparateur -p -> émis en place ;<br/>mot -> _extraire_codes (1er motif gagnant)"]
+    PARC --> ELIM["Élimination du non-reconnu<br/>+ remontée en mots non-traités"]
+    ELIM --> JOIN["_joindre_morceaux : jointure -j,<br/>doublons/extrémités nettoyés"]
+    NT1 --> RES["ResultatConversion"]
+    JOIN --> RES
+    RES --> DOU["detecter_doublons : clé = libellé tronqué au seuil -s"]
+    RES --> XLSX["ExporteurExcel : Synthese / Doublons / Mots candidats"]
+```
 
 ### 4.1 Mode permissif
 
@@ -116,7 +178,22 @@ personnelle, personnelles}. Limite assumée : `*`, `+`, `{n,m}` ne sont pas
 - regex GAN invalides → `ErreurGlossaire` avec n° de ligne et chemin ;
 - motifs danger (correspondance vide) → rejetés au chargement ;
 - `logging` standard : console INFO/DEBUG + fichier optionnel UTF-8 ;
-- JSON : tous les résultats sont sérialisables (`vers_dictionnaire()`).
+- JSON : tous les résultats sont sérialisables (`vers_dictionnaire()`) ;
+- API REST : erreurs métier enveloppées en HTTP 400 (404 pour un fichier
+  manquant), avec chaînage d'exceptions (`raise … from exc`, règle B904) ;
+- **aucune variable d'environnement** n'est lue par la solution ;
+- lint `ruff` maintenu strictement à 0 erreur (`pyproject.toml`).
+
+## 6.bis Correction appliquée (v2.0.0)
+
+`GanParameters.appliquer_defauts_mode()` réaligne désormais le nom du
+fichier de sortie par défaut sur le mode actif **dans les deux sens**
+(`synthese_conversions_pgan.xlsx` ⇄ `…npgan.xlsx`) : auparavant, un nom
+hérité du JSON (`…npgan.xlsx`) n'était pas réaligné en mode permissif,
+contrairement au comportement documenté. Un test de non-régression
+(`test_defauts_mode_sortie_normalise_les_deux_suffixes`) verrouille ce
+comportement ; la comparaison sémantique de chemins (`Path`) rend le test
+portable Windows/Linux.
 
 ## 7. Portée non couverte par l'API REST (volontaire)
 

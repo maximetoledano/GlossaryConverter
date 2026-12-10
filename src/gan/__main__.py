@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Point d'entrée du paquet : ``python -m gan [options]``.
 
 Ce module n'expose aucun symbole : il délègue intégralement au point d'entrée

@@ -1,12 +1,15 @@
-# -*- coding: utf-8 -*-
-"""Tests de la reconstitution des mots candidats (fonction reverse)."""
-import pytest
+"""Tests de la reconstitution des mots candidats (fonction « reverse »).
+
+Couvre : exemples documentés du PDF (Personne, Profession), optionnalités de
+caractères, alternances, groupes imbriqués, échappements nettoyés, profondeur
+bornée (pas de récursion infinie) et déduplication de la sortie.
+"""
 
 from gan.mots_candidats import analyser_pattern
 
 
 def _minuscules(motifs):
-    return sorted((m.lower() for m in motifs))
+    return sorted(m.lower() for m in motifs)
 
 
 def test_exemple_documente_personne():

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Tests de l'interface en ligne de commande (options courtes d'origine).
 
 Modes/options exercés : parsing de toutes les options courtes (-c -i -o -s -a
@@ -7,7 +6,6 @@ Modes/options exercés : parsing de toutes les options courtes (-c -i -o -s -a
 --repertoire-base, -d (debug), codes de sortie POSIX 0 et 2, et résolution du
 glossaire npgan par défaut en mode abrégé (sans -c).
 """
-import sys
 from pathlib import Path
 
 import pytest

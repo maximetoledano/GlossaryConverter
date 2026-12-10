@@ -1,5 +1,13 @@
-# -*- coding: utf-8 -*-
-"""Tests du chargement, de la validation et du diagnostic du glossaire GAN."""
+"""Tests du chargement, de la validation et du diagnostic du glossaire GAN.
+
+Couvre : parsing des déclarations motif=abréviation, commentaires, abréviation
+vide (suppression), erreurs localisées (n° de ligne + chemin), regex invalide
+ou correspondant à la chaîne vide, BOM UTF-8, ordre de déclaration,
+avertissements de motifs dupliqués, immuabilité des entrées et convergence
+mots candidats.
+"""
+from dataclasses import FrozenInstanceError
+
 import pytest
 
 from gan.glossaire import EntreeGlossaire, ErreurGlossaire, Glossaire
@@ -100,5 +108,5 @@ def test_entree_glossaire_est_imuable():
     """EntreeGlossaire est une dataclass figée (frozen)."""
     e = Glossaire.depuis_texte("Alpha?=A.").entrees[0]
     assert isinstance(e, EntreeGlossaire)
-    with pytest.raises(Exception):
+    with pytest.raises(FrozenInstanceError):
         e.motif = "B"

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Tests de l'API programme (façade ``GanService``) et de l'API de configuration.
 
 Couvre les deux modes via les fixtures de ``conftest`` : conversion de textes,
@@ -90,7 +89,7 @@ def test_convertir_fichier_complet(service, params_permissif):
 def test_depuis_configuration_avec_ecrasements(params_permissif):
     """Les écrasements explicites l'emportent sur les défauts (couche la plus forte)."""
     service = GanService(params_permissif)
-    service.config  # charge
+    _ = service.config  # force le chargement paresseux du glossaire
     params = GanParameters.charger(
         repertoire_base=str(params_permissif.base()),
         fichier_config_json=None,

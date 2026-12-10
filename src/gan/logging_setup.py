@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Journalisation structurée de la solution GAN (remplace le singleton « Traceur » d'origine).
 
 La version d'origine redirigeait ``sys.stdout`` / ``sys.stderr`` vers un
@@ -17,9 +16,7 @@ from __future__ import annotations
 
 import logging
 import sys
-from datetime import date
 from pathlib import Path
-from typing import Optional
 
 #: Nom hiérarchique du journal principal (``logging.getLogger(NOM_JOURNAL)``).
 NOM_JOURNAL = "gan"
@@ -31,8 +28,8 @@ FORMAT_FICHIER = "%(asctime)s [%(levelname)s] %(name)s : %(message)s"
 
 def configurer_journalisation(
     debug: bool = False,
-    fichier_log: Optional[str] = None,
-    repertoire_log: Optional[Path] = None,
+    fichier_log: str | None = None,
+    repertoire_log: Path | None = None,
 ) -> logging.Logger:
     """Configure et renvoie le journal principal de la solution GAN.
 

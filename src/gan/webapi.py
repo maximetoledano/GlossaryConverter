@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """API REST standard (FastAPI) de la solution GAN — module optionnel.
 
 Nécessite les dépendances optionnelles : ``fastapi``, ``uvicorn`` (et
@@ -24,13 +23,10 @@ pour revenir à la configuration initiale.
 """
 from __future__ import annotations
 
-from typing import List, Optional
-
 from .api import ErreurConfiguration, GanService
 from .doublons import detecter_doublons
 from .exceptions import ErreurExceptions
 from .glossaire import ErreurGlossaire
-from .parameters import GanParameters
 
 try:
     from fastapi import FastAPI, HTTPException
@@ -52,11 +48,11 @@ if FASTAPI_DISPONIBLE:
         durée de sa vie (voir la note de module).
         """
 
-        lignes: List[str] = Field(..., description="Lignes en langage naturel a traiter")
-        mode_abrege: Optional[bool] = Field(None, description="True : mode abrégé (non-permissif)")
-        separateurs_autorises: Optional[str] = Field(None, description="Séparateurs à préserver (mode abrégé)")
-        separateur_abrev: Optional[str] = Field(None, description="Séparateur de jointure des codes courts")
-        seuil_doublons: Optional[int] = Field(None, ge=0, description="Seuil de détection des doublons")
+        lignes: list[str] = Field(..., description="Lignes en langage naturel a traiter")
+        mode_abrege: bool | None = Field(None, description="True : mode abrégé (non-permissif)")
+        separateurs_autorises: str | None = Field(None, description="Séparateurs à préserver (mode abrégé)")
+        separateur_abrev: str | None = Field(None, description="Séparateur de jointure des codes courts")
+        seuil_doublons: int | None = Field(None, ge=0, description="Seuil de détection des doublons")
 
     class RequeteConfig(BaseModel):
         """Corps d'une requête de mise à jour de configuration (PUT /config).
@@ -65,16 +61,16 @@ if FASTAPI_DISPONIBLE:
         désactiver un paramètre par cette route).
         """
 
-        fichier_gan: Optional[str] = None
-        fichier_sortie: Optional[str] = None
-        seuil_doublons: Optional[int] = Field(None, ge=0)
-        mode_abrege: Optional[bool] = None
-        separateurs_autorises: Optional[str] = None
-        separateur_abrev: Optional[str] = None
-        debug: Optional[bool] = None
+        fichier_gan: str | None = None
+        fichier_sortie: str | None = None
+        seuil_doublons: int | None = Field(None, ge=0)
+        mode_abrege: bool | None = None
+        separateurs_autorises: str | None = None
+        separateur_abrev: str | None = None
+        debug: bool | None = None
 
 
-def creer_application(service: Optional["GanService"] = None, repertoire_base: str = "."):
+def creer_application(service: GanService | None = None, repertoire_base: str = "."):
     """Fabrique l'application FastAPI (patron Factory : testable sans serveur).
 
     Args:
@@ -109,17 +105,17 @@ def creer_application(service: Optional["GanService"] = None, repertoire_base: s
         return service.config
 
     @app.put("/config")
-    def ecrire_config(requete: "RequeteConfig"):
+    def ecrire_config(requete: RequeteConfig):
         """Mise à jour ponctuelle de paramètres ; 400 si la validation échoue."""
         ecrasements = {c: v for c, v in requete.model_dump().items() if v is not None}
         try:
             service.mettre_a_jour_config(**ecrasements)
         except ErreurConfiguration as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         return service.config
 
     @app.post("/convertir")
-    def convertir(requete: "RequeteConversion"):
+    def convertir(requete: RequeteConversion):
         """Conversion de lignes JSON ; réponse : mode, nombre de lignes, lignes
         sérialisées et groupes de doublons."""
         ecrasements = {
@@ -131,13 +127,13 @@ def creer_application(service: Optional["GanService"] = None, repertoire_base: s
                 service.mettre_a_jour_config(**ecrasements)
             resultat = service.convertir_textes(requete.lignes)
         except (ErreurConfiguration, ErreurGlossaire, ErreurExceptions) as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         except FileNotFoundError as exc:
-            raise HTTPException(status_code=404, detail=str(exc))
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
         return {
             "mode": resultat.mode,
             "nombre_lignes": resultat.nombre_lignes,
-            "lignes": [l.vers_dictionnaire(resultat.seuil_doublons) for l in resultat.lignes],
+            "lignes": [ligne.vers_dictionnaire(resultat.seuil_doublons) for ligne in resultat.lignes],
             "doublons": [
                 d.vers_dictionnaire()
                 for d in detecter_doublons(resultat.lignes, resultat.seuil_doublons)
@@ -150,7 +146,7 @@ def creer_application(service: Optional["GanService"] = None, repertoire_base: s
         try:
             return service.mots_candidats()
         except (ErreurConfiguration, ErreurGlossaire, ErreurExceptions) as exc:
-            raise HTTPException(status_code=400, detail=str(exc))
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     return app
 

@@ -1,5 +1,9 @@
-# -*- coding: utf-8 -*-
-"""Tests de la detection des doublons (seuil = longueur de troncature)."""
+"""Tests de la détection des doublons (seuil = longueur de troncature).
+
+Couvre : absence de doublons, regroupement des libellés identiques (seuil 0 =
+comparaison intégrale), troncature au seuil (-s) regroupant les préfixes
+communs, tri par nombre de doublons et sérialisation JSON d'un groupe.
+"""
 from gan.convertisseur import LigneConversion
 from gan.doublons import detecter_doublons
 

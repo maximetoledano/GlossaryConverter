@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Fixtures pytest partagées : mini-glossaires GAN et paramètres de test.
 
 Ce module fournit à toute la suite les mêmes briques de test :

@@ -75,9 +75,13 @@ vigilance sur les conventions de sortie).
 ## 5. Qualité logicielle
 
 ```bash
-python -m pytest -q          # 118 tests — à exécuter à chaque modification
-python -m ruff check src     # lint (optionnel, config dans pyproject.toml)
+python -m pytest -q          # 121 tests — à exécuter à chaque modification
+python -m ruff check src tests   # lint : doit rester à 0 erreur (config pyproject.toml)
 ```
+
+Warning pytest connu et sans impact : `PytestRemovedIn10Warning` émis par le
+plugin tiers **anyio** (alias `CallSpec2` déprécié) — il disparaîtra avec
+pytest 10 ; il n'est pas émis par le code GAN.
 
 Règles pour les contributions :
 
@@ -109,5 +113,8 @@ Règles pour les contributions :
 - `guides/UTILISATION.md` — modes, CLI, API, REST, exemples ;
 - `guides/CONFIGURATION.md` — GAN, exceptions, JSON, paramètres ;
 - `guides/CONCEPTION.md` — architecture, patterns, algorithmes ;
+- `guides/TESTS.md` — inventaire des 121 cas de test, modes/options exercés ;
+- Documents bureautiques : `guides/Catalogue_tests_GAN.xlsx`,
+  `guides/Documentation_GAN.docx`, `guides/Presentation_architecture_GAN.pptx` ;
 - Document de référence : « Présentation du Glossaire d'Abréviations
-  Normalisées (GAN) » (PDF).
+  Normalisées (GAN) » (PDF/PPTX).

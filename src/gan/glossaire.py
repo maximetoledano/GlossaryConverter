@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Lecture, validation et reconstitution du glossaire d'abréviations normalisées (GAN).
 
 Format d'un fichier GAN (cf. document de référence, PDF) :
@@ -19,9 +18,9 @@ Format d'un fichier GAN (cf. document de référence, PDF) :
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable, Optional
 
 
 class ErreurGlossaire(Exception):
@@ -33,7 +32,7 @@ class ErreurGlossaire(Exception):
         chemin: fichier GAN concerné, lorsque connu.
     """
 
-    def __init__(self, message: str, ligne: Optional[int] = None, chemin: Optional[str] = None):
+    def __init__(self, message: str, ligne: int | None = None, chemin: str | None = None):
         self.message = message
         self.ligne = ligne
         self.chemin = chemin
@@ -59,7 +58,7 @@ class EntreeGlossaire:
     numero_ligne: int
     motif: str
     abreviation: str
-    regex: "re.Pattern[str]"
+    regex: re.Pattern[str]
 
     @property
     def est_vide(self) -> bool:
@@ -76,7 +75,7 @@ class Glossaire:
     entre expressions (mécanisme documenté des « blocs conflictuels »).
     """
 
-    def __init__(self, entrees: Iterable[EntreeGlossaire], chemin: Optional[str] = None):
+    def __init__(self, entrees: Iterable[EntreeGlossaire], chemin: str | None = None):
         """Args:
             entrees: entrées dans leur ordre de déclaration (préservez-le).
             chemin: fichier source d'où provient le glossaire (traçabilité des
@@ -106,7 +105,7 @@ class Glossaire:
     # Chargement
     # ------------------------------------------------------------------
     @classmethod
-    def charger(cls, chemin, encoding: str = "utf-8-sig") -> "Glossaire":
+    def charger(cls, chemin, encoding: str = "utf-8-sig") -> Glossaire:
         """Lit et valide un fichier GAN.
 
         L'encodage par defaut est utf-8-sig pour tolerer un eventuel BOM
@@ -124,7 +123,7 @@ class Glossaire:
         return cls.depuis_texte(contenu, chemin=str(chemin))
 
     @classmethod
-    def depuis_texte(cls, contenu: str, chemin: Optional[str] = None) -> "Glossaire":
+    def depuis_texte(cls, contenu: str, chemin: str | None = None) -> Glossaire:
         """Construit un glossaire à partir d'un texte brut (pas de disque).
 
         Args:
@@ -145,7 +144,7 @@ class Glossaire:
         return glossaire
 
     @classmethod
-    def _analyser_ligne(cls, ligne_brute: str, numero: int, chemin: Optional[str]):
+    def _analyser_ligne(cls, ligne_brute: str, numero: int, chemin: str | None):
         """Analyse une ligne brute du fichier GAN.
 
         Returns:

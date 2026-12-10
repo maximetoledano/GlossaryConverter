@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Glossaire d'Abréviations Normalisées (GAN) — solution optimisée et paramétrable.
 
 Le paquet ``gan`` convertit des lignes de texte en langage naturel (nomenclatures,

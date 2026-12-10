@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Chargement du fichier de configuration ``exceptions.txt`` (règles du nettoyeur).
 
 Format texte simple, encodage UTF-8 (BOM toléré), avec sections entre

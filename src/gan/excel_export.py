@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Génération du fichier Excel de synthèse (trois onglets).
 
 Structure documentée (PDF p.12 à 15) :
@@ -14,7 +13,6 @@ volet figé), la construction des données étant séparée de l'export.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Optional
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -68,7 +66,7 @@ class ExporteurExcel:
             candidats » est peuplé (sinon, en-têtes seuls).
     """
 
-    def __init__(self, glossaire: Optional[Glossaire] = None):
+    def __init__(self, glossaire: Glossaire | None = None):
         self.glossaire = glossaire
 
     def generer(self, resultat: ResultatConversion, chemin) -> Path:

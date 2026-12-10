@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Interface en ligne de commande de la solution GAN (Windows / Linux).
 
 Compatibilité conservée avec l'origine (cf. PDF p.9 et « Exemple lancement
@@ -28,7 +27,6 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
-from typing import List, Optional
 
 from .api import ErreurConfiguration, GanService
 from .exceptions import ErreurExceptions
@@ -176,7 +174,7 @@ def normaliser_chemin_gan(valeur: str, repertoire_base: str) -> str:
     return valeur
 
 
-def main(argv: Optional[List[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     """Point d'entrée CLI : conversion du fichier d'entrée vers le classeur Excel.
 
     Args:

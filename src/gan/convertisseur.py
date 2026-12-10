@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Moteur de conversion GAN (deux stratégies : permissif / abrégé).
 
 L'algorithme est conservé du programme d'origine
@@ -26,12 +25,12 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Iterable, Optional
 
 from .glossaire import Glossaire
 from .nettoyeur import Nettoyeur
-from .parameters import GanParameters, MODE_ABREGE, MODE_PERMISSIF
+from .parameters import GanParameters
 
 _JOURNAL = logging.getLogger("gan")
 
@@ -127,14 +126,14 @@ class Convertisseur:
     # Fabriques
     # ------------------------------------------------------------------
     @classmethod
-    def depuis_fichiers(cls, params: GanParameters) -> "Convertisseur":
+    def depuis_fichiers(cls, params: GanParameters) -> Convertisseur:
         """Construit le moteur à partir des paramètres (glossaire + exceptions).
 
         Charge et valide le fichier GAN (journalise les avertissements de
         motifs dupliqués), puis applique ``config/exceptions.txt`` au
         nettoyeur (fusion avec les listes par défaut du code).
         """
-        from .exceptions import charger_exceptions, appliquer_aux_parametres
+        from .exceptions import appliquer_aux_parametres, charger_exceptions
 
         glossaire = Glossaire.charger(params.chemin_gan)
         for alerte in glossaire.avertissements():

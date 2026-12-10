@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Paramètres d'exécution et de configuration de la solution GAN.
 
 Ce module centralise le paramétrage via une stratification à quatre niveaux,
@@ -21,7 +20,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 #: Mode « permissif » : le texte d'origine est raccourci par injection
 #: d'abréviations prédéfinies, le reste du texte étant conservé (défaut).
@@ -127,14 +126,14 @@ class GanParameters:
     debug: bool = False
     """Active le mode debug (journalisation au niveau DEBUG)."""
 
-    fichier_config_json: Optional[str] = "config/gan.json"
+    fichier_config_json: str | None = "config/gan.json"
     """Fichier JSON de parametres par defaut (None pour desactiver)."""
 
-    fichier_exceptions: Optional[str] = "config/exceptions.txt"
+    fichier_exceptions: str | None = "config/exceptions.txt"
     """Fichier INI listant articles/prepositions, caracteres speciaux et
     accentues (None pour desactiver et utiliser les valeurs par defaut)."""
 
-    fichier_log: Optional[str] = None
+    fichier_log: str | None = None
     """Chemin optionnel du fichier de journalisation."""
 
     repertoire_base: str = "."
@@ -180,13 +179,13 @@ class GanParameters:
         return self.chemin(self.fichier_sortie)
 
     @property
-    def chemin_config_json(self) -> Optional[Path]:
+    def chemin_config_json(self) -> Path | None:
         """Chemin résolu du fichier JSON de configuration, ou ``None`` si
         le chargement JSON est désactivé (``fichier_config_json = None``)."""
         return None if self.fichier_config_json is None else self.chemin(self.fichier_config_json)
 
     @property
-    def chemin_exceptions(self) -> Optional[Path]:
+    def chemin_exceptions(self) -> Path | None:
         """Chemin résolu du fichier ``exceptions.txt``, ou ``None`` si le
         chargement des exceptions est désactivé."""
         return None if self.fichier_exceptions is None else self.chemin(self.fichier_exceptions)
@@ -198,9 +197,9 @@ class GanParameters:
     def charger(
         cls,
         repertoire_base: str = ".",
-        fichier_config_json: Optional[str] = "config/gan.json",
-        ecrasements: Optional[dict] = None,
-    ) -> "GanParameters":
+        fichier_config_json: str | None = "config/gan.json",
+        ecrasements: dict | None = None,
+    ) -> GanParameters:
         """Construit les parametres en appliquant la stratification :
         defauts < fichier JSON < ecrasements explicites (CLI / API)."""
         params = cls(repertoire_base=str(repertoire_base), fichier_config_json=fichier_config_json)
@@ -216,7 +215,7 @@ class GanParameters:
         return params
 
     @staticmethod
-    def _appliquer_dict(params: "GanParameters", data: dict, source: str) -> "GanParameters":
+    def _appliquer_dict(params: GanParameters, data: dict, source: str) -> GanParameters:
         """Applique en place une couche de configuration (dictionnaire).
 
         Args:
@@ -287,13 +286,13 @@ class GanParameters:
         return data
 
     @classmethod
-    def depuis_dictionnaire(cls, data: dict) -> "GanParameters":
+    def depuis_dictionnaire(cls, data: dict) -> GanParameters:
         """Reconstruit des paramètres depuis un dictionnaire sérialisé
         (symétrique de :meth:`vers_dictionnaire`)."""
         params = cls()
         return cls._appliquer_dict(params, data, source="dictionnaire")
 
-    def copie(self, **ecrasements: Any) -> "GanParameters":
+    def copie(self, **ecrasements: Any) -> GanParameters:
         """Retourne une copie profonde des paramètres avec écrasements
         ponctuels, suivie d'une revalidation (l'original n'est pas altéré).
 

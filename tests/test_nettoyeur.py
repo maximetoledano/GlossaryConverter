@@ -1,5 +1,10 @@
-# -*- coding: utf-8 -*-
-"""Tests du nettoyeur : accents, articles/prepositions, caracteres speciaux."""
+"""Tests du nettoyeur : accents, articles/prépositions, caractères spéciaux.
+
+Couvre : normalisation NFD, drapeaux normaliser_accents et
+supprimer_caracteres_speciaux, protection des séparateurs autorisés (-p),
+élision (« d' »), reconnaissance des mots grammaticaux, protection des
+abréviations monosyllabiques (« A. ») et finalisation (réduction des espaces).
+"""
 import pytest
 
 from gan.nettoyeur import Nettoyeur

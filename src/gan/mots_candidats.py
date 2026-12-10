@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Reconstitution des mots candidats à partir des expressions régulières GAN.
 
 Fonctionnalité appelée « reverse » dans la version d'origine : pour chaque

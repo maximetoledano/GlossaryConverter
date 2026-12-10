@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """API programme (façade) de la solution GAN.
 
 Point d'entrée unique pour consommer la solution hors ligne de commande :
@@ -19,10 +18,9 @@ configuration (revalidation systématique).
 """
 from __future__ import annotations
 
-from pathlib import Path
-from typing import Iterable, List, Optional
+from collections.abc import Iterable
 
-from .convertisseur import Convertisseur, LigneConversion, ResultatConversion
+from .convertisseur import Convertisseur, ResultatConversion
 from .glossaire import Glossaire
 from .logging_setup import configurer_journalisation
 from .parameters import GanParameters
@@ -57,8 +55,8 @@ class GanService:
             fichier_log=params.fichier_log,
             repertoire_log=params.base(),
         )
-        self._convertisseur: Optional[Convertisseur] = None
-        self._glossaire: Optional[Glossaire] = None
+        self._convertisseur: Convertisseur | None = None
+        self._glossaire: Glossaire | None = None
 
     # ------------------------------------------------------------------
     # Fabriques
@@ -67,9 +65,9 @@ class GanService:
     def depuis_configuration(
         cls,
         repertoire_base: str = ".",
-        fichier_config_json: Optional[str] = "config/gan.json",
+        fichier_config_json: str | None = "config/gan.json",
         **ecrasements,
-    ) -> "GanService":
+    ) -> GanService:
         """Construit le service avec la stratification de configuration.
 
         Les mots-cles ecrasements correspondent aux champs de GanParameters
@@ -151,7 +149,7 @@ class GanService:
         )
         return self.convertisseur.convertir(lignes)
 
-    def convertir_fichier(self, entree: Optional[str] = None, sortie_excel: Optional[str] = None) -> ResultatConversion:
+    def convertir_fichier(self, entree: str | None = None, sortie_excel: str | None = None) -> ResultatConversion:
         """Convertit le fichier d'entrée et génère le classeur Excel de synthèse.
 
         Args:

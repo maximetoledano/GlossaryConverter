@@ -1,5 +1,9 @@
-# -*- coding: utf-8 -*-
-"""Tests de la generation du classeur Excel de synthese (3 onglets)."""
+"""Tests de la génération du classeur Excel de synthèse (3 onglets).
+
+Vérifie : présence et en-têtes des onglets « Synthese », « Doublons » et
+« Mots candidats », contenu tronqué au seuil (-s), création automatique du
+répertoire de sortie et pipeline complet entrée fichier → Excel.
+"""
 import pytest
 
 openpyxl = pytest.importorskip("openpyxl")

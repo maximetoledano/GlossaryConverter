@@ -1,7 +1,12 @@
 # Guide d'utilisation — GAN (Glossaire d'Abréviations Normalisées)
 
 Version 2.0.0 · Solution optimisée, paramétrable et testée du programme
-`GAN_Convert_Texte_Abrev.py`.
+`GAN_Convert_Texte_Abrev.py` · Suite de tests : **121 cas** (voir
+`guides/TESTS.md`).
+
+> **Bon à savoir** : la solution ne lit **aucune variable d'environnement**.
+> Tout le paramétrage provient des quatre couches documentées dans
+> `guides/CONFIGURATION.md` (défauts du code < `config/gan.json` < CLI < API).
 
 ---
 
@@ -21,6 +26,29 @@ externes, libellés métiers…) en :
 Le paramétrage repose sur des fichiers **GAN** : une ligne
 `expression_régulière_candidate=abréviation_code_court_de_substitution`,
 commentaires `#` acceptés jusqu'en fin de ligne.
+
+## 1.bis Enchaînement des traitements selon le mode d'appel
+
+```mermaid
+flowchart TD
+    subgraph Appels["Modes d'appel"]
+        A["CLI<br/>python -m gan / gan"] --> C
+        B["API programme<br/>GanService"] --> C
+        D["API REST<br/>FastAPI /convertir"] --> B
+    end
+    C["GanParameters.charger<br/>stratification à 4 couches + valider()"] --> E["GanService<br/>(journalisation, chargement paresseux)"]
+    E --> F{"params.mode_abrege ?"}
+    F -- "False : mode permissif" --> G["Convertisseur._convertir_mode_permissif<br/>substitutions séquentielles dans l'ordre du GAN"]
+    F -- "True : mode abrégé (-a)" --> H["Convertisseur._convertir_mode_abrege<br/>parcours mot à mot, élimination du non-reconnu"]
+    G --> I["Nettoyeur.finaliser<br/>(espaces multiples, trim)"]
+    H --> J["_joindre_morceaux<br/>(jointure -j, nettoyages)"]
+    I --> K["ResultatConversion"]
+    J --> K
+    K --> L{"Point d'accès"}
+    L -- "CLI (-o)" --> M["ExporteurExcel<br/>3 onglets : Synthese / Doublons / Mots candidats"]
+    L -- "API" --> N["convertir_textes / mots_candidats / config"]
+    L -- "REST" --> O["JSON : lignes + doublons"]
+```
 
 ## 2. Installation
 
@@ -174,8 +202,30 @@ Documentation interactive : `http://127.0.0.1:8000/docs`.
 ## 7. Tests
 
 ```bash
-python -m pytest            # 118 tests : parsing, 2 modes, doublons, Excel, CLI, API, REST
+python -m pytest -q         # 121 tests : parsing, 2 modes, doublons, Excel, CLI, API, REST
+python -m ruff check src tests   # lint : 0 erreur (règles E/F/W/I/UP/B)
 ```
+
+L'inventaire détaillé de chaque cas de test, avec les modes et options
+exercés, figure dans **`guides/TESTS.md`** (et son catalogue bureautique
+`guides/Catalogue_tests_GAN.xlsx`).
 
 Voir `guides/CONFIGURATION.md` pour le paramétrage détaillé et
 `guides/MAINTENANCE.md` pour la maintenance.
+
+## 8. Notes de comportement
+
+- **Nom du fichier de sortie par défaut** : aligné sur le mode actif
+  (`work/synthese_conversions_pgan.xlsx` ou `…npgan.xlsx`) ; un nom
+  personnalisé (`-o` ou JSON) est toujours laissé tel quel.
+- **API REST *stateful*** : le `GanService` est partagé par toutes les
+  requêtes ; les paramètres envoyés sur `/convertir` ou `PUT /config`
+  **persistent** pour la vie du processus serveur. Redémarrer le serveur
+  revient à la configuration stratiée initiale.
+- **Clé JSON `mode`** : tolérée puis ignorée par la stratification (propriété
+  dérivée en lecture seule) ; c'est `mode_abrege` qui gouverne le mode.
+- **Codes de sortie CLI** : voir le tableau §3 ; argparse utilise également
+  le code 2 pour une option invalide.
+- **Documentation bureautique** : `guides/Documentation_GAN.docx` (synthèse
+  Word), `guides/Catalogue_tests_GAN.xlsx` (catalogue des tests) et
+  `guides/Presentation_architecture_GAN.pptx` (synthèse PowerPoint).

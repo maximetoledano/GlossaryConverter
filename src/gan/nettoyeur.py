@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Nettoyage et normalisation des textes avant / après conversion GAN.
 
 Reprend les prérogatives documentées (PDF p.10) : articles et prépositions,

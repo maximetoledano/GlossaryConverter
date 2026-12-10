@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Détection des doublons sur les libellés générés.
 
 Reprend le principe documenté (PDF p.14) : deux libellés obtenus après
@@ -10,7 +9,6 @@ troncature : la comparaison porte alors sur le libellé complet.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List
 
 from .convertisseur import LigneConversion
 
@@ -27,7 +25,7 @@ class Doublon:
     """
 
     libelle_court_genere: str
-    lignes_entree: List[str] = field(default_factory=list)
+    lignes_entree: list[str] = field(default_factory=list)
 
     @property
     def nombre(self) -> int:
@@ -43,7 +41,7 @@ class Doublon:
         }
 
 
-def detecter_doublons(lignes: List[LigneConversion], seuil: int) -> List[Doublon]:
+def detecter_doublons(lignes: list[LigneConversion], seuil: int) -> list[Doublon]:
     """Retourne les groupes de doublons (taille >= 2), du plus fréquent au
     moins fréquent (à nombre égal, ordre alphabétique du libellé).
 

@@ -1,5 +1,10 @@
-# -*- coding: utf-8 -*-
-"""Tests de l'API REST FastAPI (module optionnel)."""
+"""Tests de l'API REST FastAPI (module optionnel).
+
+Couvre les endpoints /sante, /config (GET/PUT), /convertir (POST, options
+ponctuelles comprises) et /mots-candidats (GET), ainsi que la remontée des
+erreurs de configuration en HTTP 400. Les tests sont ignorés si fastapi ou
+httpx sont absents (pytest.importorskip).
+"""
 import pytest
 
 pytest.importorskip("fastapi")

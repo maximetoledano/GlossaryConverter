@@ -1,8 +1,9 @@
-# -*- coding: utf-8 -*-
-"""Tests du mode abrégé (non-permissif) : generation d'identifiants.
+"""Tests du mode abrégé (non-permissif) : génération d'identifiants.
 
-Verifie especially : elimination du non-reconu, separateurs autorises (-p),
-separateur de jointure (-j), expressions composites et conflits.
+Vérifie notamment : élimination du non-reconnu, séparateurs autorisés (-p),
+séparateur de jointure (-j), expressions composites, conflits d'ordre de
+déclaration et reproduction de l'exemple documenté du PDF p.11 avec le
+vrai glossaire du projet (config/glossaire.npgan).
 """
 import pytest
 

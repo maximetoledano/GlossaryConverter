@@ -1,5 +1,11 @@
-# -*- coding: utf-8 -*-
-"""Tests de la stratification et de la validation des parametres."""
+"""Tests de la stratification et de la validation des paramètres.
+
+Couvre : défauts sans JSON, chargement JSON, priorité des écrasements
+explicites, rejet des clés inconnues, validations (seuil ≥ 0, séparateur de
+jointure non vide et absent de -p, doublons dans -p), résolution des chemins,
+noms de sortie par défaut selon le mode, copie avec écrasements et
+aller-retour de sérialisation.
+"""
 import json
 from pathlib import Path
 
@@ -111,12 +117,13 @@ def test_defauts_mode_sortie_normalise_les_deux_suffixes():
         fichier_sortie="work/synthese_conversions_npgan.xlsx", mode_abrege=False
     )
     params.appliquer_defauts_mode()
-    assert params.fichier_sortie == "work/synthese_conversions_pgan.xlsx"
+    # Comparaison sémantique de chemins : le séparateur natif Windows est "\".
+    assert Path(params.fichier_sortie) == Path("work/synthese_conversions_pgan.xlsx")
     params2 = GanParameters(
         fichier_sortie="work/synthese_conversions_pgan.xlsx", mode_abrege=True
     )
     params2.appliquer_defauts_mode()
-    assert params2.fichier_sortie == "work/synthese_conversions_npgan.xlsx"
+    assert Path(params2.fichier_sortie) == Path("work/synthese_conversions_npgan.xlsx")
     params3 = GanParameters(fichier_sortie="work/mon_classeur.xlsx", mode_abrege=True)
     params3.appliquer_defauts_mode()
     assert params3.fichier_sortie == "work/mon_classeur.xlsx"

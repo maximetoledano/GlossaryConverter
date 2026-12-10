@@ -20,6 +20,19 @@ La couche la plus spécifique l'emporte. Toute la configuration est validée
 non présent dans les séparateurs autorisés, pas de doublon dans `-p`,
 clés inconnues rejetées avec message explicite.
 
+> **Aucune variable d'environnement** n'est lue par la solution (ni par les
+> tests) : `os.environ`/`getenv` n'apparaissent nulle part dans le code.
+> Le paramétrage provient exclusivement des quatre couches ci-dessus.
+
+```mermaid
+flowchart LR
+    C1["Couche 1 : défauts du code<br/>parameters.py<br/>(MODE_*, ARTICLES_PREPOSITIONS_DEFAUT,<br/>CARACTERES_*)"] --> C2
+    C2["Couche 2 : JSON<br/>config/gan.json<br/>(--config vide pour désactiver)"] --> C3
+    C3["Couche 3 : CLI<br/>-c -i -o -s -a -p -j -d<br/>--config --repertoire-base --log"] --> C4
+    C4["Couche 4 : API<br/>depuis_configuration(**ecrasements)<br/>mettre_a_jour_config(**nouveaux)<br/>POST /convertir, PUT /config"]
+    C4 --> V["valider() : seuil ≥ 0, -j non vide,<br/>-j ∉ -p, pas de doublon dans -p"]
+```
+
 ## 2. Fichiers GAN (glossaires d'abréviations normalisées)
 
 ### 2.1 Format d'une ligne
@@ -126,6 +139,15 @@ que pour les formes dépouillées de plus d'un caractère).
 
 Toutes les clés sont optionnelles ; une clé inconnue provoque une erreur
 explicite (pas d'ignorance silencieuse). `--config ""` désactive le fichier.
+Deux nuances de comportement :
+
+- la clé **`mode`** est tolérée puis **ignorée** par la stratification
+  (propriété dérivée en lecture seule) : c'est `mode_abrege` qui gouverne
+  le mode ;
+- le **nom du fichier de sortie par défaut** (`synthese_conversions_pgan.xlsx`
+  ou `…npgan.xlsx`, quel que soit le répertoire) est réaligné sur le mode
+  actif par `appliquer_defauts_mode()` ; un nom personnalisé est toujours
+  laissé tel quel.
 
 ## 5. Référence des paramètres
 
